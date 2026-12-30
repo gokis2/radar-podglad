@@ -61,7 +61,7 @@ function stop(msg){
 function retry(id){
  if(id!==generation)return
  pos=null;me?.remove();accuracy?.remove()
- $('#gps').textContent='Szukam GPS�'
+ $('#gps').textContent='Szukam GPS�'
  render()
  setTimeout(()=>{if(id===generation&&!pos)start()},4500)
 }
@@ -73,7 +73,7 @@ function start(){
  $('#trip').className='';$('#trip').setAttribute('aria-checked','true')
  watch=navigator.geolocation.watchPosition(p=>{
  if(id!==generation)return
- if(Date.now()-p.timestamp>60000||p.coords.accuracy>1000)return stop('Słaby GPS · ponów')
+ if(Date.now()-p.timestamp>60000||p.coords.accuracy>1000)return retry(id)
  const first=!pos
  pos=L.latLng(p.coords.latitude,p.coords.longitude)
  $('#gps').textContent='GPS ±'+Math.round(p.coords.accuracy)+' m'
@@ -82,7 +82,7 @@ function start(){
  accuracy=L.circle(pos,{radius:p.coords.accuracy,weight:1,interactive:false}).addTo(map)
  me=L.circleMarker(pos,{pane:'driver',interactive:false,radius:9,weight:3,color:'white',fillColor:'#1687ff',fillOpacity:1}).addTo(map)
  render();me.bringToFront()
- },e=>{if(id===generation)stop(e.code===1?'Zezwól na GPS':'Brak GPS · ponów')},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})
+ },e=>{if(id===generation){if(e.code===1)stop('Zezwól na GPS');else retry(id)}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})
 }
 async function refresh(){
  try{
@@ -107,3 +107,4 @@ $('#info').onclick=()=>{
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(watch!==null)start();refresh()}})
 setInterval(refresh,600000);setInterval(render,30000);start();refresh()
+
