@@ -22,11 +22,11 @@ for m in re.finditer(r'\{(?=\s*"(?:id|name|brand|stationId|nodeId|postcode|addre
             kind=str(p.get("fuelType","")).upper().strip()
             value=p.get("pricePerLitre")
             if not isinstance(value,(int,float)) or not 0<value<1000: continue
-            if kind in ("E10","UNLEADED","PETROL","UNLEADED E10"): prices["Petrol"]=value
+            if kind in ("E10","UNLEADED","PETROL","UNLEADED E10","E10 UNLEADED","UNLEADED_PETROL","STANDARD UNLEADED","STANDARD PETROL","UNLEADED (E10)","PETROL (E10)","E10 PETROL"): prices["Petrol"]=value
             if kind in ("DIESEL","B7","STANDARD DIESEL"): prices["Diesel"]=value
         if prices:
             stations[str(x["id"])]=dict(id=str(x["id"]),name=x["name"],address=x.get("address"),lat=lat,lon=lon,prices=prices,lastUpdated=x.get("lastUpdated"))
     except (ValueError,TypeError,KeyError,AttributeError): continue
-if len(stations)<30: raise SystemExit(f"Insufficient NI stations: {len(stations)}; retaining previous data")
+if len(stations)<30 or sum("Petrol" in x["prices"] for x in stations.values())<30: raise SystemExit(f"Insufficient NI stations: {len(stations)}; retaining previous data")
 Path("fuel.json").write_text(json.dumps(dict(checked=int(time.time()),stations=list(stations.values())),ensure_ascii=False),encoding="utf8")
 print("NI stations:",len(stations))
