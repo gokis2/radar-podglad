@@ -315,7 +315,10 @@ def register(fetch,make,convert):
     add('QUB',uni,'https://www.qub.ac.uk/events/')
     add('UUSU',uusu,'https://www.uusu.org/ents/eventlist/belfast/')
     add('ICC Belfast',icc,'https://iccbelfast.com/whats-on')
-    add('Ticketmaster',ticketmaster,'https://www.ticketmaster.co.uk/')
+    if os.getenv('TICKETMASTER_KEY'):
+        add('Ticketmaster Discovery',ticketmaster,'https://www.ticketmaster.co.uk/')
+    for code,venue in TM_VENUES.items():
+        add('Ticketmaster · '+venue,public_tickets,'https://www.ticketmaster.co.uk/venue/'+code,venue)
     for name,u in {'Titanic Belfast':'www.titanicbelfast.com/visitor-information/offers-events','Down Royal':'downroyal.com/fixtures/','Eikon':'eikonexhibitioncentre.co.uk/events','City Council':'www.belfastcity.gov.uk/events','Marathon':'belfastcitymarathon.com/events/2027-phoenix-energy-belfast-city-marathon','Half Marathon':'belfastcitymarathon.com/events/2027-phoenix-energy-belfast-city-half-marathon','Athletics NI':'athleticsni.org/Fixtures'}.items():
         add(name,dates,'https://'+u)
     for slug in ['omniplex-lisburn','omniplex-belfast','omniplex-dundonald','the-avenue-cinema-belfast','odeon-belfast','movie-house-cityside-yorkgate','odyssey-belfast','queen-s-film-theatre-belfast']:
@@ -561,3 +564,35 @@ def airport(url):
             cells=[text(c).partition(':')[2].strip() for c in tr.select('td')]
             if len(cells)<5 or re.search(r'cancel|divert',cells[4],re.I):continue
             yield board(cells[2]+' · '+cells[1],'BHD · '+cells[4],start,url,'Lot')
+
+TM_VENUES={'460339':'Mandela Hall','460013':'The O2 Belfast','459343':'Ulster Hall',
+           '459370':'Waterfront Hall','459772':'Limelight 1','461484':'Limelight 2',
+           '461708':'The Telegraph Building'}
+
+def public_tickets(url,venue):
+    """Public venue listings. The schema endDate is often a calendar day only."""
+    seen=set()
+    for index in range(15):
+        page=psdoc(url+(f'?page={index}' if index else ''))
+        if not page.select_one('script[type="application/ld+json"]'):
+            raise ValueError('No public listing markup')
+        for x in ld(page):
+            if not isinstance(x,dict) or not x.get('startDate') or not x.get('name'):continue
+            if re.search(r'cancel|postpon',str(x.get('eventStatus','')),re.I):continue
+            name=x['name']
+            if re.search(r'\b(share a suite|shared lounge|vip package|hospitality package|parking|car park|cloakroom|fast track|ticket upgrade|add-on|pre-show dining)\b',name,re.I):continue
+            date=x['startDate']
+            timed='T' in date
+            if not timed:
+                match=re.search(r',\s*([01]?\d|2[0-3]):([0-5]\d)\s*\|',x.get('description') or '')
+                if match:
+                    date+=' '+match[1]+':'+match[2]
+                    timed=True
+            t=ts(date)
+            if (name,t) in seen:continue
+            seen.add((name,t))
+            kind={'MusicEvent':'Koncert','SportsEvent':'Sport','TheaterEvent':'Spektakl'}.get(x.get('@type'),'Scena')
+            link=urljoin(url,x.get('url') or url)
+            yield row(name,venue,t,link,kind,timed)
+        next_page=url+f'?page={index+1}'
+        if not any(urljoin(url,a['href'])==next_page for a in page.select('a[href*="?page="]')):break

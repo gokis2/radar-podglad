@@ -131,6 +131,22 @@ official={datetime.fromtimestamp(x['start'],uk).date() for x in out['transport']
 out['transport']={k:x for k,x in out['transport'].items() if x['source']!='BHD' or datetime.fromtimestamp(x['start'],uk).date() not in official}
 confirmed={x['url'] for x in out['events'].values() if x['source']=='Glistrr'}
 out['agenda']={k:x for k,x in out['agenda'].items() if x['url'] not in confirmed}
+# Prefer the record with an end time. Preserve separate sessions on the same day.
+def show_key(x):
+    title=re.sub(r'\bv(?:s)?\b','vs',x['title'].casefold())
+    title=re.sub(r'[^a-z0-9]','',title)
+    return x['venue'].casefold(),datetime.fromtimestamp(x['start'],uk).date(),title
+def same_show(x,y):
+    if x['timed'] and x['start']!=y['start']:return False
+    venue,date,title=show_key(x)
+    other,day,artist=show_key(y)
+    return (venue,date)==(other,day) and (title==artist or (min(len(title),len(artist))>=9 and (title.startswith(artist) or artist.startswith(title))))
+tm=[x for x in out['agenda'].values() if x['source'].startswith('Ticketmaster · ')]
+for k,x in list(out['agenda'].items()):
+    if x['source'].startswith('Ticketmaster · '):
+        if any(same_show(x,y) for y in out['events'].values()):del out['agenda'][k]
+    elif not x['timed'] and any(y['timed'] and same_show(x,y) for y in tm):
+        del out['agenda'][k]
 payload={k:sorted(v.values(),key=lambda x:x.get('end',x['start'])) for k,v in out.items()}
 for title,url in {
     'NIFL Premiership':'https://www.nifootballleague.com/premiership/2026-2027/fixtures/',
