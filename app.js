@@ -84,7 +84,7 @@ function start(){
  if(follow)map.setView(pos,first?14:map.getZoom(),{animate:false})
  accuracy=L.circle(pos,{radius:p.coords.accuracy,weight:1,interactive:false}).addTo(map)
  me=L.circleMarker(pos,{pane:'driver',interactive:false,radius:9,weight:3,color:'white',fillColor:'#1687ff',fillOpacity:1}).addTo(map)
- render();me.bringToFront()
+ render();me.bringToFront();window.drawEvents?.()
  },e=>{if(id===generation){if(e.code===1)stop('Zezwól na GPS');else retry(id)}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})
 }
 async function refresh(){
@@ -95,7 +95,7 @@ async function refresh(){
  if(!Array.isArray(data.events))throw Error()
  feed=data;offline=false
  }catch{offline=true}
- loaded=true;render()
+ loaded=true;render();window.drawEvents?.()
 }
 $('#trip').onclick=()=>watch===null?start():stop('GPS wyłączony')
 $('#trip').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#trip').click()}
@@ -135,4 +135,5 @@ function settings(){
 }
 $('#all').onclick=settings
 $('#transport').onclick=()=>el('p','Przyjazdy autobusów i pociągów nie są jeszcze podłączone.',panel('Transport'))
+
 
