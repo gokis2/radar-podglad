@@ -4,6 +4,21 @@ lucide.createIcons()
 const $=q=>document.querySelector(q), dialog=$('dialog'), map=L.map('map',{zoomControl:false,attributionControl:false})
 map.createPane('driver').style.zIndex=625
 const layer=L.layerGroup().addTo(map)
+const fuelLayer=L.layerGroup().addTo(map)
+let fuelType='Petrol',fuelSignature=''
+try{if(localStorage.getItem('fuelType')==='Diesel')fuelType='Diesel'}catch{}
+function drawFuel(){
+ const rows=(feed.services||[]).filter(x=>x.kind==='Paliwo'&&x.source==='LowFuel'&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&x.lat>54.2&&x.lat<55&&x.lon>-6.6&&x.lon<-5.2)
+ const signature=JSON.stringify([fuelType,rows]);if(signature===fuelSignature)return;fuelSignature=signature;fuelLayer.clearLayers()
+ for(const x of rows){
+  const match=(x.venue||'').match(fuelType==='Diesel'?/\bDiesel\s+(\d+(?:\.\d+)?)p/:/\bE10\s+(\d+(?:\.\d+)?)p/);if(!match)continue
+  const price=Number(match[1]).toFixed(1)+'p'
+  const icon=L.divIcon({className:'fuel-marker',html:'⛽ '+price,iconSize:[72,25],iconAnchor:[36,12]})
+  const popup=document.createElement('div');el('h3',x.title,popup);el('p',x.venue,popup);el('p','Pobrano: '+fmt(x.checked)+' · cena zgłoszona',popup)
+  el('a','Pokaż trasę',popup).href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(x.lat+','+x.lon)
+  L.marker([x.lat,x.lon],{icon}).addTo(fuelLayer).bindPopup(popup)
+ }
+}
 let watch=null,pos,me,accuracy,follow=true,feed={events:[],failed:[]},loaded=false,offline=false,ranked=[],generation=0
 const now=()=>Date.now()/1000
 const fmt=t=>new Date(t*1000).toLocaleString('pl-PL',{timeZone:'Europe/London',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
@@ -13,6 +28,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo
 map.on('dragstart',()=>follow=false)
 function render(){
  layer.clearLayers()
+ drawFuel()
  const next=$('#next')
  ranked=feed.events.filter(x=>x.end>now()-1200&&now()-x.checked<86400)
  const valid=pos&&fixError<=200&&now()-fixTime<=60
@@ -94,6 +110,11 @@ $('#profile').onclick=()=>{
  el('button','Warstwy',c).onclick=settings
  el('button','Źródła',c).onclick=providers
  el('button','Dla kierowcy',c).onclick=services
+ el('h3','Paliwo na mapie',c)
+ const fuelSelect=el('select','',c);fuelSelect.setAttribute('aria-label','Rodzaj paliwa')
+ for(const [value,label] of [['Petrol','Petrol (E10)'],['Diesel','Diesel']]){const option=el('option',label,fuelSelect);option.value=value}
+ fuelSelect.value=fuelType;fuelSelect.onchange=()=>{fuelType=fuelSelect.value;try{localStorage.setItem('fuelType',fuelType)}catch{}drawFuel()}
+ el('p','Ceny w pensach za litr · źródło LowFuel. Cena może różnić się od ceny na dystrybutorze.',c)
  el('h3','Ustawienia i dane',c)
  el('p','GPS działa przy otwartej stronie. W trasie wyłącza śledzenie. Współrzędne służą do obliczeń lokalnych. OpenStreetMap otrzymuje zapytania o widoczny obszar.',c)
  el('p','Kolory pokazują kończące się wydarzenia, nie liczbę klientów. Czerwony do 30 min, złoty do 90 min. Szacujemy dojazd jako 2 min + 3 min/km bez korków, z 3 min zapasu. Wyjście po przyjeździe: dworzec 5 min, lotnisko 20 min, prom 12 min. SHINE: przyjęto 3 h od startu. Teatry: czas trwania spektaklu.',c)
