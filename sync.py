@@ -84,11 +84,15 @@ def relevant(x):
     if 'end' in x:return epoch-1200<x['end']<epoch+45*86400
     if x['timed']:return epoch-(1200 if x['group']=='transport' else 3600)<x['start']<epoch+365*86400
     return datetime.fromtimestamp(x['until'],uk).date()>=now.date()
+def lifetime(key,group):
+    if group=='agenda' and key.startswith('Ticketmaster · '):return 7*86400
+    return 10800 if group=='transport' else 86400
+
 def collect(key):
     if catalog.os.getenv('BOARD_ONLY')=='true' and key not in ['BHD','BFS','Belfast City Airport','Stena Line','Citylink 923','Hannon','Dublin Express','NI Direct · A&E'] and not key.startswith(('Translink','TrafficWatch','Aircoach')):
         previous=next((x for x in old.get('providers',[]) if x['name']==key),None)
         if previous:
-            return [x for group in ['events','agenda','transport','services'] for x in old.get(group,[]) if x['source']==key and relevant(x) and epoch-x['checked']<86400],previous['status']
+            return [x for group in ['events','agenda','transport','services'] for x in old.get(group,[]) if x['source']==key and relevant(x) and epoch-x['checked']<lifetime(key,group)],previous['status']
     rows=[]
     status='ok'
     try:
@@ -101,7 +105,7 @@ def collect(key):
     if status!='ok':
         for group in ['events','agenda','transport','services']:
             for x in old.get(group,[]):
-                if x['source']==key and relevant(x) and epoch-x['checked']<(10800 if group=='transport' else 86400):
+                if x['source']==key and relevant(x) and epoch-x['checked']<lifetime(key,group):
                     rows.append(x)
                     if status in ('empty','error'):status='cached'
     print(key,status,len(rows),flush=True)

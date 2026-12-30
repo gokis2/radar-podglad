@@ -72,7 +72,7 @@ $('#radar').onclick=()=>{
 }
 setInterval(drawEvents,30000)
 function freshAgenda(){
- return (feed.agenda||[]).filter(x=>now()-x.checked<86400&&(x.timed?x.start>=now():day(x.until)>=day(now())))
+ return (feed.agenda||[]).filter(x=>now()-x.checked<(x.source.startsWith("Ticketmaster · ")?604800:86400)&&(x.timed?x.start>=now():day(x.until)>=day(now())))
 }
 function when(x){
  const f=london.format(new Date(x.start*1000)),end=london.format(new Date(x.until*1000))
@@ -84,7 +84,7 @@ function extraCard(x,parent,transport=false){
  el('div',x.venue,item).className='place'
  const prefix=transport?(x.kind==='Drogi'?'Aktualizacja':'Plan'):x.timed?'Start':'Termin'
  el('div',prefix+' · '+when(x),item).className='end'
- const a=el('a',x.source+' ↗  ·  '+fmt(x.checked),item);a.className='meta'
+ const a=el('a',(feed.failed.includes(x.source)||now()-x.checked>86400?'Kopia · ':'')+x.source+' ↗  ·  '+fmt(x.checked),item);a.className='meta'
  if(x.url.startsWith('https://'))a.href=x.url
 }
 function arrivals(group='Wszystkie'){
