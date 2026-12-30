@@ -56,20 +56,20 @@ function show(rows){
 function stop(msg){
  generation++
  if(watch!==null)navigator.geolocation.clearWatch(watch)
- watch=null;pos=null;me?.remove();accuracy?.remove()
+ watch=null;updateZone();pos=null;me?.remove();accuracy?.remove()
  $('#trip').className='off';$('#trip').setAttribute('aria-checked','false');$('#gps').textContent=msg
  if(!map.getZoom())map.fitWorld()
  render()
 }
 function retry(id){
  if(id!==generation)return
- pos=null;me?.remove();accuracy?.remove()
+ updateZone();pos=null;me?.remove();accuracy?.remove()
  $('#gps').textContent='Szukam GPS�'
  render()
  setTimeout(()=>{if(id===generation&&!pos)start()},4500)
 }
 function start(){
- if(!navigator.geolocation)return stop('Brak GPS')
+ updateZone();if(!navigator.geolocation)return stop('Brak GPS')
  if(watch!==null)stop('GPS')
  const id=++generation
  follow=true;$('#gps').textContent='Szukam GPS…'
@@ -78,6 +78,7 @@ function start(){
  if(id!==generation)return
  if(Date.now()-p.timestamp>60000||p.coords.accuracy>1000)return retry(id)
  const first=!pos
+ updateZone(p)
  pos=L.latLng(p.coords.latitude,p.coords.longitude)
  $('#gps').textContent='GPS ±'+Math.round(p.coords.accuracy)+' m'
  me?.remove();accuracy?.remove()
@@ -105,6 +106,8 @@ $('#close').onclick=()=>dialog.close()
 $('#profile').onclick=()=>{
  const c=panel('Profil')
  el('span',$('#gps').textContent,c)
+ el('p','Belfast Zone • czerwony: w strefie, zielony: poza, pomarańczowy: granica, dodatkowa droga lub niepewny GPS, szary: brak świeżej pozycji. Orientacyjny margines 200 m + dokładność GPS. Wskaźnik nie określa uprawnień do odbioru.',c)
+ el('a','Mapa DVA, s. 195 · OSNI © Crown copyright',c).href='https://www.northernireland.gov.uk/sites/default/files/2025-08/taxi-manual-august-2025.pdf#page=195'
  el('p',ranked.length+' wydarzeń w kalendarzu',c)
  el('button','Warstwy',c).onclick=settings
  el('h3','Ustawienia i dane',c)
