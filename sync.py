@@ -108,6 +108,10 @@ def collect(key):
     return rows,status
 with ThreadPoolExecutor(5) as pool:
     results=list(pool.map(collect,sources))
+boredRows=results[list(sources).index('Bored in Belfast')][0]
+sources['Glistrr']=lambda:catalog.glistrr(boredRows)
+links['Glistrr']='https://www.glistrr.com/events'
+results.append(collect('Glistrr'))
 report=[]
 out={'events':{},'agenda':{},'transport':{},'services':{}}
 for key,(rows,status) in zip(sources,results):
@@ -120,6 +124,8 @@ for key,(rows,status) in zip(sources,results):
         oldrow=out[group].get(identity)
         if not oldrow or (oldrow.get('estimate') and not x.get('estimate')):out[group][identity]=x
 if not out['events']:raise SystemExit("No usable events")
+confirmed={x['url'] for x in out['events'].values() if x['source']=='Glistrr'}
+out['agenda']={k:x for k,x in out['agenda'].items() if x['url'] not in confirmed}
 payload={k:sorted(v.values(),key=lambda x:x.get('end',x['start'])) for k,v in out.items()}
 for title,url in {
     'NIFL Premiership':'https://www.nifootballleague.com/premiership/2026-2027/fixtures/',

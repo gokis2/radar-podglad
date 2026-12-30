@@ -22,7 +22,9 @@ jobs:
         env:
           BOARD_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule != '17 */2 * * *' }}
           TICKETMASTER_KEY: ${{ secrets.TICKETMASTER_KEY }}
+      - run: python validate.py
       - run: |
           git add events.json
           git diff --cached --quiet || git -c user.name=radar-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Odśwież kalendarz Belfastu"
           git push
+

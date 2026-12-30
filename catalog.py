@@ -82,7 +82,9 @@ def giants(url):
                 yield timed(' '.join(map(text,game.select('h4'))),'The O2 Belfast',(54.6036,-5.9142),t,t+9000,url,'Hokej')
 
 def rugby(url):
-    for a in psdoc(url).select('.m-fixture.home'):
+    games=psdoc(url).select('.m-fixture.home')
+    if not games:games=doc(url).select('.m-fixture.home')
+    for a in games:
         s=text(a)
         m=re.search(r'(.+?) (\d\d/\d\d/\d{4}) (?:Affidea Stadium|Kingspan Stadium).*?(\d\d:\d\d)',s)
         if m and not re.search('cancel|postpon|TBC',s,re.I):
@@ -471,3 +473,21 @@ def station(url):
         for p in d.select('p'):
             if re.search('Carryduff|Belfast[.,]|Lisburn[.,]',text(p),re.I) and 'Nicholl' in text(p):
                 yield service(text(p),'Nicholl Auto 365',url,'Paliwo')
+
+def glistrr(rows):
+    seen=set()
+    for x in rows:
+        link=x['url']
+        if not re.fullmatch(r'https://www\.glistrr\.com/events/e/[a-zA-Z0-9-]+',link) or link in seen:continue
+        seen.add(link)
+        if len(seen)>16:break
+        try:page=psdoc(link)
+        except (ValueError,subprocess.TimeoutExpired):continue
+        for graph in ld(page):
+            for item in graph.get('@graph',[graph]):
+                if item.get('@type')!='Event' or not item.get('endDate') or re.search('cancel|postpon',item.get('eventStatus',''),re.I):continue
+                loc=item['location']
+                if isinstance(loc,list):loc=loc[0]
+                geo=loc.get('geo') or {}
+                if geo.get('latitude') and geo.get('longitude'):
+                    yield timed(item['name'],loc['name'],(geo['latitude'],geo['longitude']),ts(item['startDate']),ts(item['endDate']),link,'Klub',False)
