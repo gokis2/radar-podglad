@@ -15,12 +15,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python fuel_sync.py
       - run: |
+          git config user.name radar-bot
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add fuel.json
           git diff --cached --quiet || git -c user.name=radar-bot -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh NI fuel prices"
-          git pull --rebase
-          git push
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 3
+          done
+          exit 1
