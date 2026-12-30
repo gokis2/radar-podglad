@@ -344,6 +344,7 @@ def register(fetch,make,convert):
     add('Dirty Onion',pub,'https://thedirtyonion.com/whats-on')
     add('NI Direct · buspasy',lanes,'https://www.nidirect.gov.uk/articles/bus-lanes-and-bus-priority-measures-locations')
     add('NI Direct · A&E',hospital,'https://www.nidirect.gov.uk/articles/emergency-department-waiting-times')
+    add('HSCNI · pacjenci A&E',hospital_pressure,'https://online.hscni.net/our-work/service-pressures/')
     add('LowFuel',fuel,'https://lowfuel.co.uk/fuel/belfast')
     add('Titanic Quarter',titanic_news,'https://titanicquarter.com/category/events/feed/')
     add('Tourism NI',advisory,'https://www.tourismni.com/business-guidance/events-webinars/')
@@ -429,6 +430,21 @@ def lanes(url):
     for n in doc(url).select('table')[0].select('tr'):
         a=list(map(text,n.select('td,th')))
         if len(a)==2 and a[1]!='Direction':yield service(*a,url,'Buspasy')
+def hospital_pressure(url):
+    page=doc(url)
+    names={'MATER':'Mater Hospital','RVH':'Royal Victoria Hospital','ULSTER':'Ulster Hospital'}
+    for table in page.select('table'):
+        if 'Total Waiting in Emergency Department' not in text(table):continue
+        date=''
+        for p in table.find_all_previous(['p','h4'],limit=15):
+            if 'Date:' in text(p):
+                date=text(p).split('Date:',1)[1].strip()
+                break
+        for tr in table.select('tr'):
+            cells=[text(td) for td in tr.select('td')]
+            if len(cells)>=6 and cells[1].upper() in names and cells[3].isdigit():
+                yield service(names[cells[1].upper()],cells[3]+' · '+(date or 'data nieznana')+' · 12:00',url,'Obciążenie A&E')
+
 def hospital(url):
     for n in doc(url).select('tr'):
         m=re.match(r'(Mater Hospital|Royal Victoria Hospital|Royal Children.s Hospital|Ulster Hospital).*?(\d+ mins?)$',text(n))
