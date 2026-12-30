@@ -89,7 +89,7 @@ def lifetime(key,group):
     return 10800 if group=='transport' else 86400
 
 def collect(key):
-    if catalog.os.getenv('BOARD_ONLY')=='true' and key not in ['BHD','BFS','Belfast City Airport','Stena Line','Citylink 923','Hannon','Dublin Express','NI Direct · A&E'] and not key.startswith(('Translink','TrafficWatch','Aircoach')):
+    if catalog.os.getenv('BOARD_ONLY')=='true' and key not in ['BHD','BFS','Belfast City Airport','Stena Line','Citylink 923','Hannon','Dublin Express','NI Direct · A&E','HSCNI · pacjenci A&E'] and not key.startswith(('Translink','TrafficWatch','Aircoach')):
         previous=next((x for x in old.get('providers',[]) if x['name']==key),None)
         if previous:
             return [x for group in ['events','agenda','transport','services'] for x in old.get(group,[]) if x['source']==key and relevant(x) and epoch-x['checked']<lifetime(key,group)],previous['status']
