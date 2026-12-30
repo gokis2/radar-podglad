@@ -14,11 +14,7 @@ map.on('dragstart',()=>follow=false)
 function render(){
  layer.clearLayers()
  const next=$('#next')
- ranked=feed.events.filter(x=>x.end>now()-1200&&now()-x.checked<86400).map(x=>{
- const km=pos?pos.distanceTo([x.lat,x.lon])/1000:null
- const left=(x.end-now())/60, travel=km*3
- return {...x,km,left,score:Math.abs(left-travel)+travel*1.6+(x.estimate?5:0)}
- }).sort((a,b)=>a.score-b.score)
+ ranked=feed.events.filter(x=>x.end>now()-1200&&now()-x.checked<86400)
  const valid=pos&&fixError<=200&&now()-fixTime<=60
  const picks=valid?recommend(ranked,feed.transport||[],pos,now()):[]
  const best=picks[0]
@@ -34,23 +30,10 @@ function render(){
  el('em',best?summary(best):!pos?'Dotknij, aby włączyć GPS':offline?'Sprawdź połączenie':'Zmień zasięg w Warstwach',next)
  next.parentNode.onclick=()=>!valid?start():best?plan(picks):settings()
 }
-function details(x){return (x.estimate?'≈ ':'')+fmt(x.end)+(x.km==null?'':' • '+x.km.toFixed(1)+' km')+(x.left<=0?' • po końcu':'')}
 function panel(title){
  const c=$('#content');c.replaceChildren();el('h3',title,c)
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0;return c
-}
-function show(rows){
- const c=panel('Wydarzenia')
- el('p','Godziny zakończeń w czasie Belfastu. ≈ oznacza szacunek. Odległość w linii prostej.',c)
- if(!rows.length)el('p','Brak aktualnych wydarzeń.',c)
- for(const x of rows){
- const r=el('div','',c);r.className='row'
- el('span',x.venue,r);el('div',x.title,r)
- el('p',details(x)+' · '+x.source+' · sprawdzono '+fmt(x.checked),r)
- const a=el('a','Trasa',r);a.className='go';a.href='https://maps.apple.com/?daddr='+x.lat+','+x.lon+'&dirflg=d'
- if(x.url.startsWith('https://'))el('a','Źródło',r).href=x.url
- }
 }
 function stop(msg){
  generation++
@@ -63,7 +46,7 @@ function stop(msg){
 function retry(id){
  if(id!==generation)return
  updateZone();pos=null;me?.remove();accuracy?.remove()
- $('#gps').textContent='Szukam GPS�'
+ $('#gps').textContent='Szukam GPS…'
  render()
  setTimeout(()=>{if(id===generation&&!pos)start()},4500)
 }
@@ -117,7 +100,7 @@ $('#profile').onclick=()=>{
  el('p','Sport: hokej 150 min, rugby 120 min, piłka 115 min. '+(offline?'Offline. ':'')+'Problemy: '+(feed.failed.join(', ')||'brak'),c)
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(watch!==null)start();refresh()}})
-setInterval(refresh,600000);setInterval(render,30000);start();refresh()
+setInterval(refresh,600000);setInterval(()=>{if(!document.hidden&&watch!==null&&pos&&now()-fixTime>60)start();else render()},30000);start();refresh()
 
 const sourceNames={MAC:'The MAC',GOH:'Grand Opera House',Lyric:'Lyric Theatre',SHINE:'SHINE',Cabaret:'Cabaret Supper Club',Skiddle:'Skiddle'}
 function settings(){

@@ -62,7 +62,7 @@ function plan(rows){
  if(y.url.startsWith('https://'))a.href=y.url
  }
  const a=el('a','Sprawdź trasę',r);a.className='go';a.href='https://maps.apple.com/?daddr='+x.lat+','+x.lon+'&dirflg=d'
- const b=el('button','Mapa',r);b.onclick=()=>{dialog.close();follow=false;map.fitBounds([pos,[x.lat,x.lon]],{padding:[55,165],maxZoom:16})}
+ const b=el('button','Mapa',r);b.onclick=()=>{dialog.close();if(!pos)return;follow=false;map.fitBounds([pos,[x.lat,x.lon]],{padding:[55,165],maxZoom:16})}
  }
 }
 function rangeControl(c){
