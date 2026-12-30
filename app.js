@@ -7,18 +7,20 @@ const layer=L.layerGroup().addTo(map)
 const fuelLayer=L.layerGroup().addTo(map)
 let fuelType='Petrol',fuelSignature=''
 try{if(localStorage.getItem('fuelType')==='Diesel')fuelType='Diesel'}catch{}
-let fuelFeed={stations:[]}
+let fuelFeed={stations:[]},fuelStatus='Pobieranie…'
 async function refreshFuel(){
  try{
-  const r=await fetch('https://raw.githubusercontent.com/gokis2/radar-podglad/main/fuel.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+  let r
+  try{r=await fetch('./fuel.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status)}catch{r=await fetch('https://raw.githubusercontent.com/gokis2/radar-podglad/main/fuel.json?t='+Date.now(),{cache:'no-store'})}
   if(!r.ok)throw Error()
   const d=await r.json();if(!Array.isArray(d.stations))throw Error()
-  fuelFeed=d;drawFuel()
- }catch{}
+  fuelFeed=d;fuelSignature='';drawFuel();fuelStatus='Dane pobrane: '+d.stations.length+' stacji'
+ }catch(e){fuelStatus='Błąd paliwa: '+e.message;console.error(e)}
 }
 function drawFuel(){
+ if(!map._loaded)return
  const rows=fuelFeed.stations
- const signature=JSON.stringify([fuelType,rows]);if(signature===fuelSignature)return;fuelSignature=signature;fuelLayer.clearLayers()
+ const signature=JSON.stringify([fuelType,rows]);if(signature===fuelSignature)return;fuelLayer.clearLayers()
  for(const x of rows){
   const value=x.prices?.[fuelType];if(!Number.isFinite(value)||!Number.isFinite(x.lat)||!Number.isFinite(x.lon))continue
   const price=value.toFixed(1)+'p'
@@ -27,6 +29,7 @@ function drawFuel(){
   el('a','Pokaż trasę',popup).href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(x.lat+','+x.lon)
   L.marker([x.lat,x.lon],{icon}).addTo(fuelLayer).bindPopup(popup)
  }
+ fuelSignature=signature
 }
 
 let watch=null,pos,me,accuracy,follow=true,feed={events:[],failed:[]},loaded=false,offline=false,ranked=[],generation=0
@@ -121,6 +124,8 @@ $('#profile').onclick=()=>{
  el('button','Źródła',c).onclick=providers
  el('button','Dla kierowcy',c).onclick=services
  el('h3','Paliwo na mapie',c)
+ el('p',fuelStatus+' · znaczniki: '+fuelLayer.getLayers().length,c)
+ el('button','Odśwież ceny',c).onclick=async()=>{await refreshFuel();$('#profile').click()}
  const fuelSelect=el('select','',c);fuelSelect.setAttribute('aria-label','Rodzaj paliwa')
  for(const [value,label] of [['Petrol','Petrol (E10)'],['Diesel','Diesel']]){const option=el('option',label,fuelSelect);option.value=value}
  fuelSelect.value=fuelType;fuelSelect.onchange=()=>{fuelType=fuelSelect.value;try{localStorage.setItem('fuelType',fuelType)}catch{}drawFuel()}
