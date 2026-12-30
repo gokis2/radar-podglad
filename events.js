@@ -46,11 +46,12 @@ function choose(i){
 }
 filters.forEach((name,i)=>el('button',name,$('#filters')).onclick=()=>choose(i))
 $('#bell').onclick=()=>choose(filter===5?0:5)
-$('#list').onclick=()=>{screen.classList.add('eventsMode');choose(filter)}
-const home=$('#radar').onclick
+$('#list').onclick=()=>{screen.classList.remove('homeMode');screen.classList.add('eventsMode');choose(filter)}
+$('#home').onclick=()=>{screen.classList.remove('eventsMode');screen.classList.add('homeMode')}
+const centerRadar=$('#radar').onclick
 $('#radar').onclick=()=>{
- if(!screen.classList.contains('eventsMode'))return home()
- screen.classList.remove('eventsMode');map.invalidateSize()
+ if(!screen.matches('.eventsMode,.homeMode'))return centerRadar()
+ screen.classList.remove('eventsMode','homeMode');map.invalidateSize()
  if(pos&&follow)map.setView(pos,map.getZoom())
 }
 setInterval(drawEvents,30000)
