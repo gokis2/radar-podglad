@@ -19,21 +19,20 @@ function render(){
  const left=(x.end-now())/60, travel=km*3
  return {...x,km,left,score:Math.abs(left-travel)+travel*1.6+(x.estimate?5:0)}
  }).sort((a,b)=>a.score-b.score)
- const local=ranked.filter(x=>pos&&x.km<=30&&!hidden.has(x.source))
- const picks=local.filter(x=>x.left<=180&&x.left+20>=x.km*3)
+ const valid=pos&&fixError<=200&&now()-fixTime<=60
+ const picks=valid?recommend(ranked,feed.transport||[],pos,now()):[]
  const best=picks[0]
- for(const x of [...local].reverse()){
- if(x.left>180)continue
+ for(const x of [...picks].reverse()){
  const hot=x.left<=30, color=hot?'#ff5038':'#ffc43a'
- const weight=Math.max(.16,1-Math.abs(x.left)/180)*(x.estimate?.72:1)
+ const weight=Math.max(.16,1-Math.abs(x.left)/90)*(x.estimate?.72:1)
  if(!hidden.has('heat'))for(let i=1;i<=9;i++)L.circle([x.lat,x.lon],{radius:45*i,stroke:false,fillColor:color,fillOpacity:weight*.115,interactive:false}).addTo(layer)
  if(hidden.has('pins'))continue
- const m=L.circleMarker([x.lat,x.lon],{radius:x===best?11:7,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(layer).on('click',()=>show([x]))
+ const m=L.circleMarker([x.lat,x.lon],{radius:x===best?11:7,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(layer).on('click',()=>plan([x]))
  if(x===best)m.bindTooltip((x.estimate?'≈ ':'')+fmt(x.end).slice(-5),{permanent:true,direction:'top',offset:[0,-10]})
  }
- next.textContent=!pos?'Potrzebna lokalizacja':!loaded?'Pobieram wydarzenia…':!ranked.length?'Brak świeżych danych':feed.events.length&&feed.events.every(x=>hidden.has(x.source))?'Włącz źródła w Warstwach':!local.length?'Brak danych w promieniu 30 km':!best?'Brak bliskich zakończeń':best.venue
- el('em',best?details(best):!pos?'Dotknij, aby włączyć GPS':offline?'Sprawdź połączenie':local.length?'Zobacz kalendarz':'Źródła obejmują okolice Belfastu',next)
- next.parentNode.onclick=()=>!pos?start():show(best?picks:ranked)
+ next.textContent=!pos?'Potrzebna lokalizacja':!valid?'Sprawdź sygnał GPS':!loaded?'Pobieram dane…':best?best.venue:'Brak propozycji do '+radius+' km'
+ el('em',best?summary(best):!pos?'Dotknij, aby włączyć GPS':offline?'Sprawdź połączenie':'Zmień zasięg w Warstwach',next)
+ next.parentNode.onclick=()=>!valid?start():best?plan(picks):settings()
 }
 function details(x){return (x.estimate?'≈ ':'')+fmt(x.end)+(x.km==null?'':' • '+x.km.toFixed(1)+' km')+(x.left<=0?' • po końcu':'')}
 function panel(title){
@@ -78,6 +77,7 @@ function start(){
  if(id!==generation)return
  if(Date.now()-p.timestamp>60000||p.coords.accuracy>1000)return retry(id)
  const first=!pos
+ fixTime=p.timestamp/1000;fixError=p.coords.accuracy
  updateZone(p)
  pos=L.latLng(p.coords.latitude,p.coords.longitude)
  $('#gps').textContent='GPS ±'+Math.round(p.coords.accuracy)+' m'
@@ -113,7 +113,7 @@ $('#profile').onclick=()=>{
  el('button','Dla kierowcy',c).onclick=services
  el('h3','Ustawienia i dane',c)
  el('p','GPS działa przy otwartej stronie. W trasie wyłącza śledzenie. Współrzędne służą do obliczeń lokalnych. OpenStreetMap otrzymuje zapytania o widoczny obszar.',c)
- el('p','Kolory pokazują kończące się wydarzenia, nie liczbę klientów. Czerwony do 30 min, złoty do 3 h. Szacujemy dojazd jako 3 min/km bez ruchu drogowego. SHINE: przyjęto 3 h od startu. Teatry: czas trwania spektaklu.',c)
+ el('p','Kolory pokazują kończące się wydarzenia, nie liczbę klientów. Czerwony do 30 min, złoty do 90 min. Szacujemy dojazd jako 2 min + 3 min/km bez korków, z 3 min zapasu. Wyjście po przyjeździe: dworzec 5 min, lotnisko 20 min, prom 12 min. SHINE: przyjęto 3 h od startu. Teatry: czas trwania spektaklu.',c)
  el('p','Sport: hokej 150 min, rugby 120 min, piłka 115 min. '+(offline?'Offline. ':'')+'Problemy: '+(feed.failed.join(', ')||'brak'),c)
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(watch!==null)start();refresh()}})
@@ -131,6 +131,8 @@ function settings(){
  render()
  }
  }
+ el('h3','Zasięg radaru',c);rangeControl(c)
+ for(const [id,v] of Object.entries(hubs))toggle(id,v[0])
  toggle('heat','Mapa cieplna')
  toggle('pins','Znaczniki wydarzeń')
  el('h3','Źródła podpowiedzi',c)
