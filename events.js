@@ -198,6 +198,7 @@ $('#alerts').onclick=()=>{
 
 function drawHome(){
  if(!screen.classList.contains('homeMode'))return
+ drawHospital()
  const c=$('#homeAlert');c.replaceChildren();icon(el('div','LIVE ALERT FEED',c),'Radio');c.firstChild.className='liveLabel'
  const rows=warnings().filter(x=>x.kind==='Drogi')
  if(!rows.length)el('p',!loaded?'Pobieram alerty…':offline?'Brak połączenia ze źródłem alertów.':'Brak aktualnych zgłoszeń drogowych w dostępnych danych.',c)
@@ -205,3 +206,10 @@ function drawHome(){
 }
 $('#homeBell').onclick=()=>$('#alerts').click()
 setInterval(drawHome,15000)
+
+function drawHospital(){
+ const c=$('#homeHospital');if(!c)return;c.replaceChildren();el('h3','Szpital · A&E',c)
+ const rows=(feed.services||[]).filter(x=>x.kind==='Szpitale'&&!/children/i.test(x.title)&&now()-x.checked<10800).map(x=>({x,minutes:Number((x.venue.match(/(\d+)\s*mins?/i)||[])[1])})).filter(y=>Number.isFinite(y.minutes)).sort((a,b)=>a.minutes-b.minutes)
+ if(!rows.length){el('p','Brak świeżych danych',c);return}
+ const {x,minutes}=rows[0];el('p',x.title,c);el('strong',minutes+' min',c);el('p','Pacjenci: brak danych',c);el('small','Najkrótsza mediana A&E dla dorosłych w dostępnych danych · odczyt '+fmt(x.checked),c);el('a','NI Direct ↗',c).href=x.url
+}
