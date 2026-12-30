@@ -1,5 +1,7 @@
 {
- "failed": [],
+ "failed": [
+  "Cabaret"
+ ],
  "events": [
   {
    "title": "No Room at the Flat: A DLA Christmas Story",
@@ -11,7 +13,7 @@
    "url": "https://themaclive.com/",
    "estimate": true,
    "source": "MAC",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Dining Home for Christmas",
@@ -23,7 +25,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -35,7 +37,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Dining Home for Christmas",
@@ -47,7 +49,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Goldilocks and the Three Bears",
@@ -59,7 +61,7 @@
    "url": "https://themaclive.com/",
    "estimate": true,
    "source": "MAC",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -71,7 +73,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -83,7 +85,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "HOW GRIMES & MCKEE STOLE CHRISTMAS",
@@ -95,7 +97,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "TWIXMAS – C-ABBA-RET Party Night",
@@ -119,7 +121,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Goldilocks and the Three Bears",
@@ -131,7 +133,7 @@
    "url": "https://themaclive.com/",
    "estimate": true,
    "source": "MAC",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "GEPPETTO",
@@ -143,7 +145,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -155,7 +157,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "No Room at the Flat: A DLA Christmas Story",
@@ -167,7 +169,7 @@
    "url": "https://themaclive.com/",
    "estimate": true,
    "source": "MAC",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -179,7 +181,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Dining Home for Christmas",
@@ -191,7 +193,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Home Before the Bells – The NYE Matinée at Cabaret Supperclub",
@@ -215,7 +217,7 @@
    "url": "https://themaclive.com/",
    "estimate": true,
    "source": "MAC",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Dining Home for Christmas",
@@ -227,7 +229,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -239,7 +241,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Shine x Omni - L.P. Rhythm",
@@ -251,7 +253,7 @@
    "url": "https://shine.tickets/events/show/5657/shine-x-omni-nye-l-p-rhythm-telegraph-building",
    "estimate": true,
    "source": "SHINE",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "New Years Eve Glitter Ball Variety Show",
@@ -266,90 +268,6 @@
    "checked": 1798646637
   },
   {
-   "title": "GAFF SESSIONS x NETWORK 404 Pres NYE - Cody Wong, Subtrax",
-   "venue": "Franklins Sports Bar",
-   "lat": 54.59499478,
-   "lon": -5.93240548,
-   "start": 1798747200,
-   "end": 1798768800,
-   "url": "https://www.skiddle.com/whats-on/Belfast/Franklins-Sports-Bar/GAFF-SESSIONS-x-NETWORK-404-Pres-NYE---Cody-Wong-Subtrax/43183937/",
-   "estimate": false,
-   "source": "Skiddle",
-   "checked": 1798646637
-  },
-  {
-   "title": "Reckless Raves: LOCATION X [NYE SPECIAL]",
-   "venue": "LOCATION X",
-   "lat": 54.5833585,
-   "lon": -5.9452696,
-   "start": 1798750800,
-   "end": 1798768800,
-   "url": "https://www.skiddle.com/whats-on/Belfast/LOCATION-X/Reckless-Raves-LOCATION-X-NYE-SPECIAL/43187226/",
-   "estimate": false,
-   "source": "Skiddle",
-   "checked": 1798646637
-  },
-  {
-   "title": "The Night Institute: New Years Eve",
-   "venue": "Titanic Distillers Pumphouse",
-   "lat": 54.6144444,
-   "lon": -5.9016667,
-   "start": 1798750800,
-   "end": 1798768800,
-   "url": "https://www.skiddle.com/whats-on/Belfast/Titanic-Distillers-Pumphouse/The-Night-Institute-New-Years-Eve/43355099/",
-   "estimate": false,
-   "source": "Skiddle",
-   "checked": 1798646637
-  },
-  {
-   "title": "Emo Club - NYE Party",
-   "venue": "Voodoo Belfast",
-   "lat": 54.5987873,
-   "lon": -5.9317424,
-   "start": 1798754400,
-   "end": 1798768800,
-   "url": "https://www.skiddle.com/whats-on/Belfast/Voodoo-Belfast/Emo-Club---NYE-Party/43365603/",
-   "estimate": false,
-   "source": "Skiddle",
-   "checked": 1798646637
-  },
-  {
-   "title": "Tipsy's New Year's Eve Party!",
-   "venue": "The Tipsy Bird",
-   "lat": 54.5994419,
-   "lon": -5.9234222,
-   "start": 1798740000,
-   "end": 1798768800,
-   "url": "https://www.skiddle.com/whats-on/Belfast/The-Tipsy-Bird/Tipsys-New-Years-Eve-Party/43414731/",
-   "estimate": false,
-   "source": "Skiddle",
-   "checked": 1798646637
-  },
-  {
-   "title": "Bang Bike New Year's Eve Party",
-   "venue": "Ravenhill Arts Club",
-   "lat": 54.5950748,
-   "lon": -5.9120529,
-   "start": 1798750800,
-   "end": 1798772400,
-   "url": "https://www.skiddle.com/whats-on/Belfast/Ravenhill-Arts-Club/Bang-Bike-New-Years-Eve-Party/43194996/",
-   "estimate": false,
-   "source": "Skiddle",
-   "checked": 1798646637
-  },
-  {
-   "title": "Logan Fisher & Jack Tiraquon",
-   "venue": "Ulster Sports Club",
-   "lat": 54.6003701,
-   "lon": -5.925764,
-   "start": 1798754400,
-   "end": 1798772400,
-   "url": "https://www.skiddle.com/whats-on/Belfast/Ulster-Sports-Club/Logan-Fisher--Jack-Tiraquon/43197004/",
-   "estimate": false,
-   "source": "Skiddle",
-   "checked": 1798646637
-  },
-  {
    "title": "Goldilocks and the Three Bears",
    "venue": "The MAC",
    "lat": 54.6033,
@@ -359,7 +277,7 @@
    "url": "https://themaclive.com/",
    "estimate": true,
    "source": "MAC",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "C-ABBA-ERET – HAPPY NEW YEAR!",
@@ -383,7 +301,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -395,7 +313,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Mamma Mia Vs ABBA Daytime Cabaret",
@@ -419,7 +337,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -431,7 +349,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Famous Cabaret Variety Show 💸PRICE DROP💸 2nd January",
@@ -455,7 +373,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -467,7 +385,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Sunday Boozy Lunch flavoured with a little Dirty Dancing 3rd January",
@@ -491,7 +409,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -503,7 +421,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -515,7 +433,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -527,7 +445,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -539,7 +457,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Stephen Lynch",
@@ -551,7 +469,7 @@
    "url": "https://www.ulsterhall.co.uk/what-s-on/stephen-lynch-2/",
    "estimate": true,
    "source": "SHINE",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -563,7 +481,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -575,7 +493,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -587,7 +505,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -599,7 +517,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -611,7 +529,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "RED B*STARD",
@@ -623,7 +541,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -635,7 +553,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Tina Turner Tribute with Shakella",
@@ -659,7 +577,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Sausage Sodas & Onion Bhajis",
@@ -671,7 +589,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -683,7 +601,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -695,7 +613,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Mary Coughlan in Concert",
@@ -707,7 +625,7 @@
    "url": "https://themaclive.com/",
    "estimate": true,
    "source": "MAC",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Michael Jackson Tribute Night",
@@ -722,18 +640,6 @@
    "checked": 1798646637
   },
   {
-   "title": "New step",
-   "venue": "Oh Yeah Music Centre",
-   "lat": 54.6026041,
-   "lon": -5.9272875,
-   "start": 1799433900,
-   "end": 1799449200,
-   "url": "https://www.skiddle.com/whats-on/Belfast/Oh-Yeah-Music-Centre/New-step/43125224/",
-   "estimate": false,
-   "source": "Skiddle",
-   "checked": 1798646637
-  },
-  {
    "title": "The Little Mermaid",
    "venue": "Grand Opera House",
    "lat": 54.5954,
@@ -743,7 +649,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -755,7 +661,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "80s, 90s, 00s Daytime Cabaret",
@@ -779,7 +685,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "The Little Mermaid",
@@ -791,7 +697,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Pat & Faye Shortt: Shortt Stuff",
@@ -803,7 +709,7 @@
    "url": "https://themaclive.com/",
    "estimate": true,
    "source": "MAC",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "LITTLE WOMEN",
@@ -815,7 +721,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Famous Cabaret Variety Show 💸PRICE DROP💸 9th January",
@@ -839,7 +745,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Sunday Boozy Lunch flavoured with a little 80’s, 90’s & 00’s 10th January",
@@ -863,7 +769,7 @@
    "url": "https://www.goh.co.uk/",
    "estimate": true,
    "source": "GOH",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "Refresh your Shakespeare Monologue",
@@ -875,7 +781,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   },
   {
    "title": "How To Be Less Stressed About Singing",
@@ -887,7 +793,7 @@
    "url": "https://lyrictheatre.co.uk/",
    "estimate": true,
    "source": "Lyric",
-   "checked": 1798646637
+   "checked": 1798646674
   }
  ]
 }
