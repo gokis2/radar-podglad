@@ -209,7 +209,13 @@ setInterval(drawHome,15000)
 
 function drawHospital(){
  const c=$('#homeHospital');if(!c)return;c.replaceChildren();el('h3','Szpital · A&E',c)
- const rows=(feed.services||[]).filter(x=>x.kind==='Szpitale'&&!/children/i.test(x.title)&&now()-x.checked<10800).map(x=>({x,minutes:Number((x.venue.match(/(\d+)\s*mins?/i)||[])[1])})).filter(y=>Number.isFinite(y.minutes)).sort((a,b)=>a.minutes-b.minutes)
- if(!rows.length){el('p','Brak świeżych danych',c);return}
- const {x,minutes}=rows[0];el('p',x.title,c);el('strong',minutes+' min',c);const pressure=(feed.services||[]).find(y=>y.kind==='Obciążenie A&E'&&y.title===x.title);el('p',pressure?'Pacjenci: '+pressure.venue.split(' · ')[0]:'Pacjenci: brak danych',c);if(pressure)el('small','Stan: '+pressure.venue.split(' · ').slice(1).join(' · '),c);el('small','Najkrótszy odczyt mediany A&E dla dorosłych w dostępnych danych · odczyt '+fmt(x.checked),c);el('a','NI Direct ↗',c).href=x.url
+ if(!pos||now()-fixTime>60){el('p','Potrzebna aktualna lokalizacja GPS',c);return}
+ const rows=(feed.services||[]).filter(x=>x.kind==='Szpitale'&&!/children|lagan valley|downe|south tyrone/i.test(x.title)&&now()-x.checked<10800&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)).map(x=>({x,minutes:Number((x.venue.match(/(\d+)\s*mins?/i)||[])[1]),km:pos.distanceTo(L.latLng(x.lat,x.lon))/1000})).filter(y=>Number.isFinite(y.minutes)&&y.km<=30).sort((a,b)=>a.minutes-b.minutes||a.km-b.km)
+ if(!rows.length){el('p','Brak świeżych danych A&E w promieniu 30 km',c);return}
+ const {x,minutes,km}=rows[0];el('p',x.title,c);const wait=el('strong',minutes+' min',c);wait.style.cssText='position:static;transform:none;display:block;box-shadow:none;background:none;padding:0'
+ el('p',km.toFixed(1)+' km w linii prostej',c)
+ const pressure=(feed.services||[]).find(y=>y.kind==='Obciążenie A&E'&&y.title===x.title&&now()-y.checked<86400);el('p',pressure?'Pacjenci: '+pressure.venue.split(' · ')[0]:'Pacjenci: brak danych',c);if(pressure)el('small','Stan: '+pressure.venue.split(' · ').slice(1).join(' · '),c)
+ el('small','Najkrótsza mediana A&E dla dorosłych w promieniu 30 km · odczyt '+fmt(x.checked),c)
+ el('a','Nawiguj ↗',c).href='https://maps.apple.com/?daddr='+x.lat+','+x.lon+'&dirflg=d'
+ el('small','W nagłym zagrożeniu życia dzwoń 999.',c)
 }
