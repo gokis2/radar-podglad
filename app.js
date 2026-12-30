@@ -147,11 +147,13 @@ function settings(){
  box.onchange=()=>{
  if(box.checked)hidden.delete(key);else hidden.add(key)
  try{localStorage.setItem('layers',JSON.stringify([...hidden]))}catch{}
- render()
+ render();drawBuses();if(!hidden.has('liveBus'))refreshBuses()
  }
  }
  el('h3','Zasięg radaru',c);rangeControl(c)
  for(const [id,v] of Object.entries(hubs))toggle(id,v[0])
+ toggle('liveBus','Autobusy live')
+ el('p',busStatus,c)
  toggle('heat','Mapa cieplna')
  toggle('pins','Znaczniki wydarzeń')
  el('h3','Źródła podpowiedzi',c)
@@ -177,3 +179,35 @@ async function recoverCabaret(data){
  render();window.drawEvents?.()
  }catch{}
 }
+
+const busLayer=L.layerGroup().addTo(map)
+let busRows=[],busStatus='Pobieram GPS autobusów…',busBusy=false
+function busTime(v){
+ if(typeof v==='number'||/^\d+$/.test(String(v)))return Number(v)*(Number(v)<1e12?1000:1)
+ const net=String(v).match(/\/Date\((\d+)/);if(net)return Number(net[1])
+ return Date.parse(v)
+}
+function drawBuses(){
+ busLayer.clearLayers()
+ if(hidden.has('liveBus')||!map._loaded)return
+ for(const x of busRows){
+ if(Date.now()-x.time>120000)continue
+ const label=document.createElement('span');label.textContent='🚌 '+x.line;label.style.cssText='background:#1764bb;color:white;border-radius:12px;padding:4px 7px;font:bold 12px system-ui;white-space:nowrap;box-shadow:0 1px 4px #0008'
+ const popup=document.createElement('div');popup.textContent=x.line+' · '+x.direction+' · GPS '+new Date(x.time).toLocaleTimeString()
+ L.marker([x.lat,x.lon],{icon:L.divIcon({html:label, className:'live-bus-marker',iconSize:[0,0]})}).addTo(busLayer).bindPopup(popup)
+ }
+}
+async function refreshBuses(){
+ if(busBusy||document.hidden||hidden.has('liveBus'))return
+ busBusy=true
+ try{
+ const r=await fetch('https://vpos.translinkniplanner.co.uk/velocmap/vmi/VMI',{cache:'no-store',signal:AbortSignal.timeout(9000)})
+ if(!r.ok)throw Error('HTTP '+r.status)
+ const rows=await r.json();if(!Array.isArray(rows))throw Error('Nieznany format')
+ busRows=rows.filter(x=>Number(x.RealtimeAvailable)===1).map(x=>({lat:Number(x.Y),lon:Number(x.X),line:String(x.LineText||''),direction:String(x.DirectionText||''),time:busTime(x.Timestamp)})).filter(x=>x.lat>=51&&x.lat<=56&&x.lon>=-11&&x.lon<=-5&&x.line&&Number.isFinite(x.time)&&Date.now()-x.time<=120000&&x.time-Date.now()<30000)
+ busStatus='GPS: '+busRows.length+' / '+rows.length+' pojazdów'
+ }catch(e){busStatus='Błąd GPS autobusów: '+e.message}
+ finally{busBusy=false;drawBuses()}
+}
+map.whenReady(drawBuses)
+setInterval(refreshBuses,10000);refreshBuses()
