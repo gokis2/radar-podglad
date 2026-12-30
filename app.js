@@ -100,10 +100,14 @@ async function refresh(){
 $('#trip').onclick=()=>watch===null?start():stop('GPS wyłączony')
 $('#trip').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#trip').click()}
 $('#loc').onclick=$('#city').onclick=$('#radar').onclick=()=>{follow=true;if(pos)map.setView(pos,14);else start()}
-$('#all').onclick=$('#list').onclick=()=>show([...ranked].sort((a,b)=>a.end-b.end))
+$('#list').onclick=()=>show([...ranked].sort((a,b)=>a.end-b.end))
 $('#close').onclick=()=>dialog.close()
-$('#info').onclick=()=>{
- const c=panel('Radar')
+$('#profile').onclick=()=>{
+ const c=panel('Profil')
+ el('span',$('#gps').textContent,c)
+ el('p',ranked.length+' wydarzeń w kalendarzu',c)
+ el('button','Warstwy',c).onclick=settings
+ el('h3','Ustawienia i dane',c)
  el('p','GPS działa przy otwartej stronie. W trasie wyłącza śledzenie. Współrzędne służą do obliczeń lokalnych. OpenStreetMap otrzymuje zapytania o widoczny obszar.',c)
  el('p','Kolory pokazują kończące się wydarzenia, nie liczbę klientów. Czerwony do 30 min, złoty do 3 h. Szacujemy dojazd jako 3 min/km bez ruchu drogowego. SHINE: przyjęto 3 h od startu. Teatry: czas trwania spektaklu.',c)
  el('p','Źródła: Skiddle, SHINE, Cabaret, GOH, Lyric, MAC. '+(offline?'Offline. ':'')+'Problemy: '+(feed.failed.join(', ')||'brak'),c)
