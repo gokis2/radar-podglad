@@ -204,7 +204,10 @@ def flights(url):
         cells=list(map(text,tr.select('td')))
         a=tr.select_one('.flight-ts[data-ts]')
         if len(cells)<7 or not a:continue
-        t=int(a['data-ts'])//1000
+        # The anchor timestamp refers to departure. Read the displayed arrival column.
+        if not re.fullmatch(r'\d{2}:\d{2}',cells[0]) or not re.fullmatch(r'\d{1,2} [A-Za-z]+',cells[1]):continue
+        t=ts(cells[1]+' '+cells[0])
+        if abs(t-now.timestamp())>48*3600:continue
         key=t,cells[2]
         if key in found:continue
         found.add(key)
@@ -346,6 +349,17 @@ def register(fetch,make,convert):
     add('Irish FA · EURO 2028',windsor,'https://www.irishfa.com/news/2026/december/fixtures-revealed-for-northern-ireland-uefa-euro-2028-qualifiers')
     add('Maxol Auto24',station,'https://www.maxol.ie/open-24-7-store')
     add('Nicholl Auto 365',station,'https://www.nicholloils.com/general-content-example/nicholl-auto-365-locations')
+    add('Belfast City Airport',airport,'https://www.belfastcityairport.com/flight-info/arrivals')
+    add('QFT',qft,'https://queensfilmtheatre.com/Whats-On/at-a-glance')
+    for key,uri in {
+        'Custom House Square':'www.customhousesquare.com/',
+        'Comic Con NI':'www.comicconnorthernireland.co.uk/',
+        'ATMS':'atmsbelfast.com/',
+        'QUB Graduation':'www.qub.ac.uk/Graduation/BeforeGraduation/graduation-dates/',
+        'Visit Belfast Business':'www.visitbelfastbusiness.events/',
+        'Cruise Belfast':'www.cruise-belfast.co.uk/schedule/',
+        'Belfast Harbour':'www.belfast-harbour.co.uk/port/cruise-schedule/'
+    }.items():add(key,specials,'https://'+uri)
     return sources
 
 def visit(url):
@@ -491,3 +505,59 @@ def glistrr(rows):
                 geo=loc.get('geo') or {}
                 if geo.get('latitude') and geo.get('longitude'):
                     yield timed(item['name'],loc['name'],(geo['latitude'],geo['longitude']),ts(item['startDate']),ts(item['endDate']),link,'Klub',False)
+
+def qft(url):
+    for day in psdoc(url).select('.dateRow'):
+        for item in day.select('.row'):
+            title=item.select_one('strong a')
+            if not title:continue
+            for time in item.select('.showTimesContainer a'):
+                if re.fullmatch(r'\d\d:\d\d',text(time)):
+                    yield row(text(title),"Queen's Film Theatre",ts(text(day.h3)+' '+text(time)),urljoin(url,title['href']),'Kino')
+
+def specials(url):
+    d=psdoc(url)
+    s=text(d)
+    if 'customhousesquare' in url:
+        year=re.search(r'CHSq (20\d\d)',s)
+        if year:
+            for a in d.select('a.item'):
+                date=re.match(r'\w+ (\d+ \w+)',text(a))
+                if date and a.h2:yield row(text(a.h2),'Custom House Square',ts(date[1]+' '+year[1]),url,'Koncert',False)
+    elif 'comiccon' in url:
+        date=re.search(r'(\d+)(?:st|nd|rd|th) - (\d+)(?:st|nd|rd|th) (\w+), (20\d\d) Eikon',s)
+        if date:
+            tail=' '+date[3]+' '+date[4]
+            yield row('Comic Con Northern Ireland','Eikon Centre',ts(date[1]+tail),url,'Targi',False,ts(date[2]+tail))
+    elif 'atmsbelfast' in url:
+        m=re.search(r'Belfast (\d+)\s*[–-]\s*(\d+) (\w+ 20\d\d)',s)
+        if m:yield row('Advanced Technology and Manufacturing Summit','ICC Belfast',ts(m[1]+' '+m[3]),url,'Konferencja',False,ts(m[2]+' '+m[3]))
+    elif 'qub.ac.uk' in url:
+        for p in d.select('p'):
+            m=re.search(r'\d{4}/\d+ \w+ (\d+) (\w+ )?[–-] \w+ (\d+) (\w+) (20\d\d)',text(p))
+            if m:
+                first=m[2] or m[4]+' '
+                yield row("Queen’s University · Graduation","Queen’s University Belfast",ts(m[1]+' '+first+m[5]),url,'Uczelnia',False,ts(m[3]+' '+m[4]+' '+m[5]))
+    elif 'visitbelfastbusiness' in url:
+        for a in d.select('a[href*="/articles/post/"]'):
+            if 12<len(text(a))<120:yield service(text(a),'Visit Belfast Business',urljoin(url,a['href']),'Aktualności')
+    elif 'cruise-belfast' in url:
+        m=re.search(r'The (20\d\d) Schedule will be live (\w+ 20\d\d)',s)
+        if m:yield service('Cruise Belfast · '+m[1],'Zapowiedź publikacji · '+m[2],url,'Aktualności')
+    elif 'belfast-harbour' in url:
+        for a in d.select('a[href]'):
+            if 'CRUISE SCHEDULE 20' in text(a):yield service(text(a),'Belfast Harbour · PDF',urljoin(url,a['href']),'Aktualności')
+
+def airport(url):
+    d=doc(url)
+    for table in d.select('table'):
+        if 'Arriving from' not in text(table):continue
+        for tr in table.select('tr'):
+            flight=tr.select_one('[data-flight]')
+            if not flight:continue
+            m=re.match(r'(\d{4}/\d\d/\d\d \d\d:\d\d)',flight['data-flight'])
+            if not m:continue
+            start=int(datetime.strptime(m[1],'%Y/%m/%d %H:%M').replace(tzinfo=UK).timestamp())
+            cells=[text(c).partition(':')[2].strip() for c in tr.select('td')]
+            if len(cells)<5 or re.search(r'cancel|divert',cells[4],re.I):continue
+            yield board(cells[2]+' · '+cells[1],'BHD · '+cells[4],start,url,'Lot')

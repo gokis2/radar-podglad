@@ -85,7 +85,7 @@ def relevant(x):
     if x['timed']:return epoch-(1200 if x['group']=='transport' else 3600)<x['start']<epoch+365*86400
     return datetime.fromtimestamp(x['until'],uk).date()>=now.date()
 def collect(key):
-    if catalog.os.getenv('BOARD_ONLY')=='true' and key not in ['BHD','BFS','Stena Line','Citylink 923','Hannon','Dublin Express','NI Direct · A&E'] and not key.startswith(('Translink','TrafficWatch','Aircoach')):
+    if catalog.os.getenv('BOARD_ONLY')=='true' and key not in ['BHD','BFS','Belfast City Airport','Stena Line','Citylink 923','Hannon','Dublin Express','NI Direct · A&E'] and not key.startswith(('Translink','TrafficWatch','Aircoach')):
         previous=next((x for x in old.get('providers',[]) if x['name']==key),None)
         if previous:
             return [x for group in ['events','agenda','transport','services'] for x in old.get(group,[]) if x['source']==key and relevant(x) and epoch-x['checked']<86400],previous['status']
@@ -121,9 +121,14 @@ for key,(rows,status) in zip(sources,results):
         identity=(re.sub(r'\W','',x['title'].lower()),x['start'],x['venue'].lower())
         if key.startswith('Translink'):
             identity=(x['kind'],x['start'],x['venue'].split(' · ')[0],x['title'].split(' · ')[-1])
+        if x['venue'].lower().replace('’',"'").startswith("queen's film theatre") and x.get('kind')=='Kino':
+            identity=('QFT',x['start'],re.sub(r'[^a-z0-9]','',x['title'].lower())[:9])
         oldrow=out[group].get(identity)
-        if not oldrow or (oldrow.get('estimate') and not x.get('estimate')):out[group][identity]=x
+        if not oldrow or key=="QFT" or (oldrow.get('estimate') and not x.get('estimate')):out[group][identity]=x
 if not out['events']:raise SystemExit("No usable events")
+# Prefer the airport timetable for each day it covers. Avionio is the fallback.
+official={datetime.fromtimestamp(x['start'],uk).date() for x in out['transport'].values() if x['source']=='Belfast City Airport' and epoch-x['checked']<3600}
+out['transport']={k:x for k,x in out['transport'].items() if x['source']!='BHD' or datetime.fromtimestamp(x['start'],uk).date() not in official}
 confirmed={x['url'] for x in out['events'].values() if x['source']=='Glistrr'}
 out['agenda']={k:x for k,x in out['agenda'].items() if x['url'] not in confirmed}
 payload={k:sorted(v.values(),key=lambda x:x.get('end',x['start'])) for k,v in out.items()}
