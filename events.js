@@ -120,6 +120,9 @@ const groups=[
 ]
 let mode=0
 const closedAlerts=new Set()
+function routeName(x){
+ return x.kind==='Zastępczy'?x.title.split(' · ')[0].replace(/ - Shuttle Bus$/,'').replace(/ Bus Sub$/,''):x.title
+}
 function boardStatus(x){
  const s=x.venue.split(' · ')[1]||''
  const m=s.match(/(?:estimated|prognoza) (\d\d):(\d\d)/i)
@@ -136,7 +139,7 @@ function boardStatus(x){
  return [x.timed?'Plan':'','']
 }
 function liveTrips(){
- return (feed.transport||[]).filter(x=>now()-x.checked<(x.kind==='Statek'?86400:10800)&&(x.timed?x.start>=now()-600:day(x.until)>=day(now())))
+ return (feed.transport||[]).filter(x=>now()-x.checked<(x.kind==='Statek'?86400:10800)&&(x.timed?x.start>=now()-(x.kind==='Lot'?600:0):day(x.until)>=day(now())))
 }
 function warnings(){
  return liveTrips().filter(x=>x.kind==='Drogi'||boardStatus(x)[1]==='late'||x.kind==='Zastępczy')
@@ -149,7 +152,7 @@ function drawBoard(reset=false){
  const rows=liveTrips()
  const matches=(x,keys)=>keys.includes(x.kind==='Lot'?x.venue.slice(0,3):x.kind)
  const alert=warnings().find(x=>x.kind==='Drogi'||groups[mode].some(g=>matches(x,g[2])))
- const msg=alert?alert.title+(alert.kind==='Zastępczy'?' · autobus zastępczy':alert.kind==='Drogi'?'':' · '+boardStatus(alert)[0]):''
+ const msg=alert?routeName(alert)+(alert.kind==='Zastępczy'?' · autobus zastępczy':alert.kind==='Drogi'?'':' · '+boardStatus(alert)[0]):''
  if(msg&&!closedAlerts.has(msg)){
  const n=el('div','',routes);n.className='notice';icon(n,'TriangleAlert')
  const line=el('div','',n);el('span','Utrudnienia: ',line);line.append(msg)
@@ -165,7 +168,7 @@ function drawBoard(reset=false){
  for(const x of trips.slice(start,start+5)){
  const link=el('a','',card);link.className='tripline'
  if(x.url.startsWith('https://'))link.href=x.url
- const desc=el('div',x.title,link)
+ const desc=el('div',routeName(x),link)
  const stop=x.venue.split(' · ')[0].replace('Grand Central Station Stand ','Stan. ').replace('Platform ','Peron ')
  const dayLabel=day(x.start)===day(now())?'':fmt(x.start).slice(0,5)+' · '
  el('em',dayLabel+(mode===0?x.kind+' · '+stop:x.source),desc)
@@ -190,5 +193,5 @@ $('#alerts').onclick=()=>{
  const c=panel('Utrudnienia')
  const a=warnings()
  if(!a.length)el('p','Brak zgłoszonych utrudnień.',c)
- for(const x of a)el('p',fmt(x.start)+' · '+x.title+' · '+(x.kind==='Zastępczy'?'Autobus zastępczy':x.kind==='Drogi'?x.venue:boardStatus(x)[0]),c)
+ for(const x of a)el('p',fmt(x.start)+' · '+routeName(x)+' · '+(x.kind==='Zastępczy'?'Autobus zastępczy':x.kind==='Drogi'?x.venue:boardStatus(x)[0]),c)
 }
