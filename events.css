@@ -21,3 +21,5 @@ main.eventsMode>#map,main.eventsMode>header,main.eventsMode>section,main.eventsM
 
 .homeMode{background:#111113;justify-content:flex-end}
 .homeMode>:not(nav){display:none!important}
+.options{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}.options button{font-size:13px}dialog .gig{padding:13px}dialog .gig .end{font-size:18px}#content>button{margin:4px}
+summary{padding:15px 0;border-bottom:1px solid #414147;cursor:pointer}

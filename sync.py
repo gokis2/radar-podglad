@@ -80,10 +80,15 @@ file=Path("events.json")
 old=json.loads(file.read_text(encoding="utf8")) if file.exists() else {}
 epoch=int(now.timestamp())
 def relevant(x):
+    if x.get('group')=='services':return True
     if 'end' in x:return epoch-1200<x['end']<epoch+45*86400
     if x['timed']:return epoch-(1200 if x['group']=='transport' else 3600)<x['start']<epoch+365*86400
     return datetime.fromtimestamp(x['until'],uk).date()>=now.date()
 def collect(key):
+    if catalog.os.getenv('BOARD_ONLY')=='true' and key not in ['BHD','BFS','Stena Line','Citylink 923','Hannon','Dublin Express','NI Direct · A&E'] and not key.startswith(('Translink','TrafficWatch','Aircoach')):
+        previous=next((x for x in old.get('providers',[]) if x['name']==key),None)
+        if previous:
+            return [x for group in ['events','agenda','transport','services'] for x in old.get(group,[]) if x['source']==key and relevant(x) and epoch-x['checked']<86400],previous['status']
     rows=[]
     status='ok'
     try:
@@ -94,7 +99,7 @@ def collect(key):
         status='key' if str(e)=='API key' else 'error'
         print(key,type(e).__name__,str(e)[:110] if key!='Ticketmaster' else status,flush=True)
     if status!='ok':
-        for group in ['events','agenda','transport']:
+        for group in ['events','agenda','transport','services']:
             for x in old.get(group,[]):
                 if x['source']==key and relevant(x) and epoch-x['checked']<(10800 if group=='transport' else 86400):
                     rows.append(x)
@@ -104,15 +109,35 @@ def collect(key):
 with ThreadPoolExecutor(5) as pool:
     results=list(pool.map(collect,sources))
 report=[]
-out={'events':{},'agenda':{},'transport':{}}
+out={'events':{},'agenda':{},'transport':{},'services':{}}
 for key,(rows,status) in zip(sources,results):
     report.append(dict(name=key,url=links[key],status=status,count=len(rows)))
     for x in rows:
         group=x.get('group','events')
         identity=(re.sub(r'\W','',x['title'].lower()),x['start'],x['venue'].lower())
+        if key.startswith('Translink'):
+            identity=(x['kind'],x['start'],x['venue'].split(' · ')[0],x['title'].split(' · ')[-1])
         oldrow=out[group].get(identity)
         if not oldrow or (oldrow.get('estimate') and not x.get('estimate')):out[group][identity]=x
 if not out['events']:raise SystemExit("No usable events")
 payload={k:sorted(v.values(),key=lambda x:x.get('end',x['start'])) for k,v in out.items()}
+for title,url in {
+    'NIFL Premiership':'https://www.nifootballleague.com/premiership/2026-2027/fixtures/',
+    'NIFL Championship':'https://www.nifootballleague.com/championship/2026-2027/fixtures/',
+    'Glentoran':'https://www.glentoran.com/', 'Cliftonville':'https://www.cliftonvillefc.net/',
+    'Linfield':'https://linfieldfc.com/fixtures','Glistrr':'https://www.glistrr.com/events',
+    'Ulster University':'https://www.ulster.ac.uk/student/events/belfast','QUB Graduation':'https://www.qub.ac.uk/Graduation/graduation-schedule/',
+    'Custom House Square':'https://www.customhousesquare.com/information.php','Resident Advisor':'https://ra.co/events/uk/belfast',
+    'Belfast Harbour':'https://www.belfast-harbour.co.uk/port/cruise-schedule/',
+    'Cruise Belfast':'https://www.cruise-belfast.co.uk/schedule/',
+    'Belfast City Airport':'https://www.belfastcityairport.com/flight-info/arrivals',
+    'Belfast International':'https://www.belfastairport.com/flights/arrivals',
+    'QFT':'https://queensfilmtheatre.com/Whats-On/at-a-glance',
+    'Visit Belfast Business':'https://www.visitbelfastbusiness.events/',
+    'Comic Con NI':'https://www.comicconnorthernireland.co.uk/getting-here',
+    'Fuel Finder':'https://www.fuel-finder.service.gov.uk/',
+    'Maxol Auto24':'https://www.maxol.ie/open-24-7-store',
+    'Nicholl Auto 365':'https://www.nicholloils.com/general-content-example/nicholl-auto-365-locations'
+}.items():report.append(dict(name=title,url=url,count=0,status='link'))
 payload.update(providers=report,failed=[r['name'] for r in report if r['status'] in ('error','cached')],generated=epoch)
 file.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':')),encoding='utf8')

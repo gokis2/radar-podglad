@@ -2,7 +2,10 @@ name: Belfast events
 on:
   schedule:
     - cron: '17 */2 * * *'
+    - cron: '17 1-23/2 * * *'
+    - cron: '47 * * * *'
   workflow_dispatch:
+concurrency: belfast-feed
 permissions:
   contents: write
 jobs:
@@ -17,6 +20,7 @@ jobs:
       - run: python -m pip install beautifulsoup4==4.13.5 python-dateutil==2.9.0.post0
       - run: python sync.py
         env:
+          BOARD_ONLY: ${{ github.event_name == 'schedule' && github.event.schedule != '17 */2 * * *' }}
           TICKETMASTER_KEY: ${{ secrets.TICKETMASTER_KEY }}
       - run: |
           git add events.json

@@ -31,7 +31,7 @@ function render(){
  const m=L.circleMarker([x.lat,x.lon],{radius:x===best?11:7,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(layer).on('click',()=>show([x]))
  if(x===best)m.bindTooltip((x.estimate?'≈ ':'')+fmt(x.end).slice(-5),{permanent:true,direction:'top',offset:[0,-10]})
  }
- next.textContent=!pos?'Potrzebna lokalizacja':!loaded?'Pobieram wydarzenia…':!ranked.length?'Brak świeżych danych':hidden.size>=6&&feed.events.every(x=>hidden.has(x.source))?'Włącz źródła w Warstwach':!local.length?'Brak danych w promieniu 30 km':!best?'Brak bliskich zakończeń':best.venue
+ next.textContent=!pos?'Potrzebna lokalizacja':!loaded?'Pobieram wydarzenia…':!ranked.length?'Brak świeżych danych':feed.events.length&&feed.events.every(x=>hidden.has(x.source))?'Włącz źródła w Warstwach':!local.length?'Brak danych w promieniu 30 km':!best?'Brak bliskich zakończeń':best.venue
  el('em',best?details(best):!pos?'Dotknij, aby włączyć GPS':offline?'Sprawdź połączenie':local.length?'Zobacz kalendarz':'Źródła obejmują okolice Belfastu',next)
  next.parentNode.onclick=()=>!pos?start():show(best?picks:ranked)
 }
@@ -108,12 +108,14 @@ $('#profile').onclick=()=>{
  el('span',$('#gps').textContent,c)
  el('p','Belfast Zone • czerwony: w strefie, zielony: poza, pomarańczowy: granica, dodatkowa droga lub niepewny GPS, szary: brak świeżej pozycji. Orientacyjny margines 200 m + dokładność GPS. Wskaźnik nie określa uprawnień do odbioru.',c)
  el('a','Mapa DVA, s. 195 · OSNI © Crown copyright',c).href='https://www.northernireland.gov.uk/sites/default/files/2025-08/taxi-manual-august-2025.pdf#page=195'
- el('p',ranked.length+' wydarzeń w kalendarzu',c)
+ el('p',(ranked.length+freshAgenda().length)+' wydarzeń w kalendarzu',c)
  el('button','Warstwy',c).onclick=settings
+ el('button','Źródła',c).onclick=providers
+ el('button','Dla kierowcy',c).onclick=services
  el('h3','Ustawienia i dane',c)
  el('p','GPS działa przy otwartej stronie. W trasie wyłącza śledzenie. Współrzędne służą do obliczeń lokalnych. OpenStreetMap otrzymuje zapytania o widoczny obszar.',c)
  el('p','Kolory pokazują kończące się wydarzenia, nie liczbę klientów. Czerwony do 30 min, złoty do 3 h. Szacujemy dojazd jako 3 min/km bez ruchu drogowego. SHINE: przyjęto 3 h od startu. Teatry: czas trwania spektaklu.',c)
- el('p','Źródła: Skiddle, SHINE, Cabaret, GOH, Lyric, MAC. '+(offline?'Offline. ':'')+'Problemy: '+(feed.failed.join(', ')||'brak'),c)
+ el('p','Sport: hokej 150 min, rugby 120 min, piłka 115 min. '+(offline?'Offline. ':'')+'Problemy: '+(feed.failed.join(', ')||'brak'),c)
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(watch!==null)start();refresh()}})
 setInterval(refresh,600000);setInterval(render,30000);start();refresh()
@@ -133,10 +135,7 @@ function settings(){
  toggle('heat','Mapa cieplna')
  toggle('pins','Znaczniki wydarzeń')
  el('h3','Źródła podpowiedzi',c)
- for(const [key,name] of Object.entries(sourceNames))toggle(key,name)
+ for(const key of new Set(feed.events.map(x=>x.source)))toggle(key,sourceNames[key]||key)
  el('p','Filtry zmieniają mapę i podpowiedzi. Kalendarz pokazuje wszystkie wydarzenia.',c)
 }
 $('#all').onclick=settings
-$('#transport').onclick=()=>el('p','Przyjazdy autobusów i pociągów nie są jeszcze podłączone.',panel('Transport'))
-
-

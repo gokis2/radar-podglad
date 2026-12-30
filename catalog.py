@@ -74,7 +74,7 @@ def giants(url):
     for month in doc(url).select('.matchMonth'):
         year=text(month.h3)[-4:]
         for game in month.select('.matchMonth__game'):
-            if text(game.select_one('.homeAway'))!='HOME' or 'Belfast' not in text(game.p):continue
+            if not re.search('O2 Belfast|SSE Arena',text(game.p),re.I):continue
             if re.search('postponed|cancelled',text(game),re.I):continue
             m=re.search(r'(\d+)(?:st|nd|rd|th) (\w+), (\d+:\d\d[ap]m)',text(game.strong),re.I)
             if m:
@@ -82,7 +82,7 @@ def giants(url):
                 yield timed(' '.join(map(text,game.select('h4'))),'The O2 Belfast',(54.6036,-5.9142),t,t+9000,url,'Hokej')
 
 def rugby(url):
-    for a in doc(url).select('.m-fixture.home'):
+    for a in psdoc(url).select('.m-fixture.home'):
         s=text(a)
         m=re.search(r'(.+?) (\d\d/\d\d/\d{4}) (?:Affidea Stadium|Kingspan Stadium).*?(\d\d:\d\d)',s)
         if m and not re.search('cancel|postpon|TBC',s,re.I):
@@ -327,4 +327,103 @@ def register(fetch,make,convert):
     add('Parades Commission',parade,'https://www.paradescommission.org/Home.aspx?rss=UpcomingParades')
     for kind in ['roadworks','incidents','events']:
         add('TrafficWatch '+kind,traffic,'https://rss.trafficwatchni.com/trafficwatchni_'+kind+'_belfast_rss.xml')
+    add('Visit Belfast · ostatnie wpisy',visit,'https://visitbelfast.com/whats-on/all-events/')
+    add('Belfast Empire',empire,'https://www.thebelfastempire.com/')
+    add('Shine Tickets',night,'https://shine.tickets/events/list?genre=Shine')
+    add('Irish FA',irishfa,'https://www.irishfa.com/ifa-international/fixtures-and-results')
+    add('Lisburn Half Marathon',lisburn,'https://www.theleisureplex.com/lisburn-half-marathon/')
+    add('The National',pub,'https://thenationalbelfast.com/whats-on/')
+    add('Dirty Onion',pub,'https://thedirtyonion.com/whats-on')
+    add('NI Direct · buspasy',lanes,'https://www.nidirect.gov.uk/articles/bus-lanes-and-bus-priority-measures-locations')
+    add('NI Direct · A&E',hospital,'https://www.nidirect.gov.uk/articles/emergency-department-waiting-times')
+    add('LowFuel',fuel,'https://lowfuel.co.uk/fuel/belfast')
+    add('Titanic Quarter',titanic_news,'https://titanicquarter.com/category/events/feed/')
+    add('Tourism NI',advisory,'https://www.tourismni.com/business-guidance/events-webinars/')
     return sources
+
+def visit(url):
+    xml=shell('https://visitbelfast.com/sitemap.xml')
+    pairs=re.findall(r'<loc>(https://visitbelfast.com/event/[^<]+)</loc><lastmod>([^<]+)',xml)
+    for link,_ in sorted(pairs,key=lambda pair:pair[1],reverse=True)[:12]:
+        try: detail=psdoc(link)
+        except ValueError as err:
+            if '404' in str(err):continue
+            raise
+        for obj in ld(detail):
+            for x in obj.get('@graph',[]):
+                if 'startDate' not in x or 'cancel' in x.get('eventStatus','').lower():continue
+                place=x.get('location',{}).get('name') or 'Belfast'
+                yield row(x['name'],place,ts(x['startDate']),link,'Miasto','T' in x['startDate'],ts(x.get('endDate') or x['startDate']))
+
+def empire(url):
+    for n in doc(url).select('.esg-entry-cover'):
+        m=re.search(r'(\d{1,2} [A-Z][a-z]{2})$',text(n))
+        if m and n.a:yield row(text(n).split(' Tickets')[0],'Belfast Empire',ts(m[1]),urljoin(url,n.a['href']),'Scena',False)
+
+def night(url):
+    for n in doc(url).select('a.event-card'):
+        place,sep,date=text(n.select_one('.evt-venue')).rpartition(' / ')
+        if not sep or not re.fullmatch(r'\d+ \w+ 20\d\d',date):continue
+        if not any(k in place.lower() for k in ['belfast','limelight','telegraph building','mandela hall','ulster hall','waterfront','custom house square']):continue
+        yield row(text(n.h4),place,ts(date),urljoin(url,n.get('href') or url),'Klub',False)
+
+def lisburn(url):
+    s=text(psdoc(url))
+    m=re.search(r'(20\d\d) .*?Half Marathon.{0,150}?Returning on \w+ (\d+ \w+),',s)
+    if m:yield row('Lisburn Half Marathon','Lisburn',ts(m[2]+' '+m[1]),url,'Sport',False)
+def irishfa(url):
+    for n in doc(url).select('.fixture-row'):
+        s=text(n)
+        m=re.search(r'(\d+ \w+ 20\d\d), (\d\d:\d\d).*Windsor Park',s)
+        if m and '00:00'!=m[2]:
+            t=ts(m[1]+' '+m[2])
+            yield timed(s[:m.start()].strip(),'Windsor Park',stadiums['Windsor Park'],t,t+6900,url,'Piłka nożna')
+
+def service(name,info,url,kind):
+    return row(name,info,now.timestamp(),url,kind,False,group='services')
+def fuel(url):
+    for n in doc(url).select('li.station'):
+        prices=[]
+        for selector,label in [('.tile-unleaded','E10'),('.tile-diesel','Diesel')]:
+            m=re.search(r'(\d{3}) (\d) (.*)',text(n.select_one(selector)))
+            if m:prices.append(f'{label} {m[1]}.{m[2]}p ({m[3]})')
+        if prices:
+            flag=' · Pay at pump wg LowFuel' if 'pay at pump' in text(n).lower() else ''
+            yield service(text(n.select_one('.station-id')),' · '.join(prices)+flag,url,'Paliwo')
+def lanes(url):
+    for n in doc(url).select('table')[0].select('tr'):
+        a=list(map(text,n.select('td,th')))
+        if len(a)==2 and a[1]!='Direction':yield service(*a,url,'Buspasy')
+def hospital(url):
+    for n in doc(url).select('tr'):
+        m=re.match(r'(Mater Hospital|Royal Victoria Hospital|Royal Children.s Hospital|Ulster Hospital).*?(\d+ mins?)$',text(n))
+        if m:yield service(m[1],'A&E · '+m[2]+' · odczyt z NI Direct',url,'Szpitale')
+
+def pub(url):
+    if 'dirtyonion' in url:
+        for item in doc(url).select('.weekly-item'):
+            day=text(item.h3)
+            target=today+timedelta(days=(['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].index(day)-today.weekday())%7)
+            for name,clock in re.findall(r'(.+?)\s*[–-]\s*(\d+:\d\d[ap]m)',text(item)[len(day):]):
+                yield row(name.strip(),'Dirty Onion · plan tygodniowy',ts(f'{target} {clock}'),url,'Koncert')
+        return
+    if 'thenational' in url:
+        page=doc(url)
+        for p in page.select('p'):
+            m=re.search(r'NYE.*?([0-9]+pm) to ([0-9]+am)',text(p))
+            year=re.search('party of (20[0-9]{2})',text(p.find_next_sibling('p')))
+            if m and year:
+                t=ts(year[1]+'-12-31 '+m[1])
+                yield timed(text(p).split('|')[0],'The National',(54.601,-5.926),t,ts(str(int(year[1])+1)+'-01-01 '+m[2]),url,'Klub',False)
+        return
+    for a in ld(doc(url)):
+        for x in a.get('@graph',[a]):
+            if x.get('@type')=='Event' and x.get('startDate'):
+                yield row(x['name'],x.get('location',{}).get('name','Belfast'),ts(x['startDate']),x.get('url',url),'Klub')
+def titanic_news(url):
+    for item in ET.fromstring(shell(url)).findall('.//item')[:6]:
+        yield service(item.findtext('title'),'Titanic Quarter · '+item.findtext('pubDate','')[:16],item.findtext('link'),'Aktualności')
+def advisory(url):
+    for a in doc(url).select('a[href*="/events/"]'):
+        if not 8<len(text(a))<125:continue
+        if 'belfast' in text(a).lower():yield service(text(a),'Tourism NI',urljoin(url,a['href']),'Aktualności')
