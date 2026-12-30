@@ -96,7 +96,7 @@ async function refresh(){
  if(!Array.isArray(data.events))throw Error()
  feed=data;offline=false;recoverCabaret(data)
  }catch{offline=true}
- loaded=true;render();window.drawEvents?.()
+ loaded=true;render();window.drawEvents?.();window.drawBoard?.()
 }
 $('#trip').onclick=()=>watch===null?start():stop('GPS wyłączony')
 $('#trip').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#trip').click()}

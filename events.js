@@ -62,12 +62,12 @@ function choose(i){
 }
 filters.forEach((name,i)=>el('button',name,$('#filters')).onclick=()=>choose(i))
 $('#bell').onclick=()=>choose(filter===11?0:11)
-$('#list').onclick=()=>{screen.classList.remove('homeMode');screen.classList.add('eventsMode');choose(filter)}
-$('#home').onclick=()=>{screen.classList.remove('eventsMode');screen.classList.add('homeMode')}
+$('#list').onclick=()=>{screen.classList.remove('homeMode','boardMode');screen.classList.add('eventsMode');choose(filter)}
+$('#home').onclick=()=>{screen.classList.remove('eventsMode','boardMode');screen.classList.add('homeMode')}
 const centerRadar=$('#radar').onclick
 $('#radar').onclick=()=>{
- if(!screen.matches('.eventsMode,.homeMode'))return centerRadar()
- screen.classList.remove('eventsMode','homeMode');map.invalidateSize()
+ if(!screen.matches('.eventsMode,.homeMode,.boardMode'))return centerRadar()
+ screen.classList.remove('eventsMode','homeMode','boardMode');map.invalidateSize()
  if(pos&&follow)map.setView(pos,map.getZoom())
 }
 setInterval(drawEvents,30000)
@@ -87,19 +87,6 @@ function extraCard(x,parent,transport=false){
  const a=el('a',(feed.failed.includes(x.source)||now()-x.checked>86400?'Kopia · ':'')+x.source+' ↗  ·  '+fmt(x.checked),item);a.className='meta'
  if(x.url.startsWith('https://'))a.href=x.url
 }
-function arrivals(group='Wszystkie'){
- const c=panel('Transport')
- el('p','Rozkład w czasie Belfastu. Stan odczytu przy źródle. Prognozy mogą się zmienić.',c)
- const rows=(feed.transport||[]).filter(x=>now()-x.checked<(x.kind==='Statek'?86400:10800)&&(x.timed?x.start>=now()-600:day(x.until)>=day(now())))
- const bar=el('div','',c);bar.className='options'
- for(const name of ['Wszystkie','Grand Central','Loty','Promy','Statki','Drogi']){
- const b=el('button',name,bar);b.onclick=()=>arrivals(name)
- if(group===name)b.className='go'
- }
- const picked=rows.filter(x=>group==='Wszystkie'||({'Lot':'Loty','Prom':'Promy','Statek':'Statki','Drogi':'Drogi'}[x.kind]||'Grand Central')===group)
- if(!picked.length)el('p','Brak aktualnych wpisów. Sprawdź źródła w Profilu.',c)
- for(const x of picked)extraCard(x,c,true)
-}
 function providers(){
  const c=panel('Źródła')
  if(feed.generated)el('p','Ostatnia synchronizacja · '+fmt(feed.generated)+'. Liczby są podane przed usunięciem duplikatów.',c)
@@ -110,7 +97,7 @@ function providers(){
  el('p',({ok:'Pobrano',direct:'Bezpośrednio',cached:'Kopia',empty:'Brak wpisów',error:'Błąd odczytu',key:'Wymaga klucza',link:'Tylko link'})[x.status]+' · '+x.count,item)
  }
 }
-$('#transport').onclick=()=>arrivals()
+
 function services(){
  const c=panel('Dla kierowcy')
  el('p','Odczyty ze źródeł, bez wpływu na mapę popytu. Informacje o buspasach nie określają prawa wjazdu.',c)
@@ -124,4 +111,84 @@ function services(){
  if(x.url.startsWith('https://'))el('a',x.source+' · '+fmt(x.checked),item).href=x.url
  }
  }
+}
+const modes=['Autobusy i kolej','Lotniska','Statki']
+const groups=[
+ [['Grand Central','TrainFront',['Autobus','Pociąg','Zastępczy']]],
+ [['Belfast City · BHD','PlaneLanding',['BHD']],['Belfast International · BFS','PlaneLanding',['BFS']]],
+ [['Promy · Belfast','Ship',['Prom']],['Statki wycieczkowe','ShipWheel',['Statek']]]
+]
+let mode=0
+const closedAlerts=new Set()
+function boardStatus(x){
+ const s=x.venue.split(' · ')[1]||''
+ const m=s.match(/(?:estimated|prognoza) (\d\d):(\d\d)/i)
+ if(m){
+ const plan=fmt(x.start).slice(-5)
+ const diff=((Number(m[1])-Number(plan.slice(0,2)))*60+Number(m[2])-Number(plan.slice(-2))+2160)%1440-720
+ if(diff>0)return ['+'+diff+' min','late']
+ if(diff<0)return ['≈ '+m[1]+':'+m[2],'']
+ }
+ if(/landed|arrived|bags delivered/i.test(s))return ['Wylądował','ok']
+ if(/on time/i.test(s))return ['Planowo','ok']
+ if(/delay/i.test(s))return ['Opóźnienie','late']
+ if(/departed/i.test(s))return ['Wypłynął','']
+ return [x.timed?'Plan':'','']
+}
+function liveTrips(){
+ return (feed.transport||[]).filter(x=>now()-x.checked<(x.kind==='Statek'?86400:10800)&&(x.timed?x.start>=now()-600:day(x.until)>=day(now())))
+}
+function warnings(){
+ return liveTrips().filter(x=>x.kind==='Drogi'||boardStatus(x)[1]==='late'||x.kind==='Zastępczy')
+}
+function drawBoard(reset=false){
+ if(!screen.classList.contains('boardMode'))return
+ const routes=$('#routes'), prior=reset?0:routes.scrollTop
+ routes.replaceChildren()
+ Array.from($('#modes').children).forEach((b,i)=>b.classList.toggle('on',i===mode))
+ const rows=liveTrips()
+ const matches=(x,keys)=>keys.includes(x.kind==='Lot'?x.venue.slice(0,3):x.kind)
+ const alert=warnings().find(x=>x.kind==='Drogi'||groups[mode].some(g=>matches(x,g[2])))
+ const msg=alert?alert.title+(alert.kind==='Zastępczy'?' · autobus zastępczy':alert.kind==='Drogi'?'':' · '+boardStatus(alert)[0]):''
+ if(msg&&!closedAlerts.has(msg)){
+ const n=el('div','',routes);n.className='notice';icon(n,'TriangleAlert')
+ const line=el('div','',n);el('span','Utrudnienia: ',line);line.append(msg)
+ const close=el('button','×',n);close.setAttribute('aria-label','Zamknij komunikat')
+ close.onclick=()=>{closedAlerts.add(msg);n.remove()}
+ }
+ for(const [title,symbol,keys] of groups[mode]){
+ const card=el('div','',routes);card.className='gig'
+ icon(el('h2',title,card),symbol)
+ const trips=rows.filter(x=>matches(x,keys))
+ if(!trips.length)el('p',loaded?'Brak aktualnych przyjazdów':'Pobieram rozkład…',card)
+ function append(start){
+ for(const x of trips.slice(start,start+5)){
+ const link=el('a','',card);link.className='tripline'
+ if(x.url.startsWith('https://'))link.href=x.url
+ const desc=el('div',x.title,link)
+ const stop=x.venue.split(' · ')[0].replace('Grand Central Station Stand ','Stan. ').replace('Platform ','Peron ')
+ const dayLabel=day(x.start)===day(now())?'':fmt(x.start).slice(0,5)+' · '
+ el('em',dayLabel+(mode===0?x.kind+' · '+stop:x.source),desc)
+ const due=el('div',x.timed?fmt(x.start).slice(-5):london.format(new Date(x.start*1000)),link);due.className='due'
+ const [label,style]=boardStatus(x);el('em',label,due).className=style
+ }
+ if(start+5<trips.length){
+ const more=el('button','Pokaż kolejne ('+(trips.length-start-5)+')',card)
+ more.style.cssText='width:100%;margin-bottom:12px;font-size:13px'
+ more.onclick=()=>{more.remove();append(start+5)}
+ }
+ }
+ append(0)
+ }
+ const latest=Math.max(0,...rows.filter(x=>groups[mode].some(g=>matches(x,g[2]))).map(x=>x.checked))
+ if(latest)el('p','Czas Belfastu · ostatni odczyt '+fmt(latest),routes)
+ routes.scrollTop=prior
+}
+modes.forEach((name,i)=>el('button',name,$('#modes')).onclick=()=>{mode=i;drawBoard(true)})
+$('#transport').onclick=()=>{screen.classList.remove('eventsMode','homeMode');screen.classList.add('boardMode');drawBoard(true)}
+$('#alerts').onclick=()=>{
+ const c=panel('Utrudnienia')
+ const a=warnings()
+ if(!a.length)el('p','Brak zgłoszonych utrudnień.',c)
+ for(const x of a)el('p',fmt(x.start)+' · '+x.title+' · '+(x.kind==='Zastępczy'?'Autobus zastępczy':x.kind==='Drogi'?x.venue:boardStatus(x)[0]),c)
 }

@@ -23,3 +23,27 @@ main.eventsMode>#map,main.eventsMode>header,main.eventsMode>section,main.eventsM
 .homeMode>:not(nav){display:none!important}
 .options{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}.options button{font-size:13px}dialog .gig{padding:13px}dialog .gig .end{font-size:18px}#content>button{margin:4px}
 summary{padding:15px 0;border-bottom:1px solid #414147;cursor:pointer}
+#board{display:none}
+main.boardMode{background:#111113}
+main.boardMode>:not(nav):not(#board){display:none}
+.boardMode nav #radar{color:inherit;border-color:transparent}
+.boardMode nav #transport{color:var(--g);border-color:var(--g)}
+.boardMode #board{display:flex;flex:1;min-height:0;flex-direction:column}
+#board h1{display:flex;justify-content:space-between;align-items:center;font-size:29px;letter-spacing:-.6px;margin:18px 16px 12px}
+#alerts{display:flex;border-radius:50%;padding:9px;background:#26262a;color:#ddd}
+#modes{display:grid;grid-template-columns:1.55fr 1fr .84fr;padding:0 13px;border-bottom:1px solid #303035}
+#modes button{border-radius:0;border-bottom:2px solid transparent;padding:13px 0;background:none;color:#a6a6af;font-size:clamp(13px,3.7vw,15px);white-space:nowrap}
+#modes .on{border-color:white;color:white}
+#routes{overflow:auto;padding:16px;flex:1;overscroll-behavior:contain}
+#routes .gig{padding:0 14px}
+#routes h2{display:flex;gap:9px;align-items:center;margin:0;padding:15px 0;text-transform:none}
+#routes h2 svg{background:#247cdb;padding:5px;border-radius:7px;width:28px;height:28px}
+.tripline{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:13px 0;border-top:1px solid #343438;color:#efeff2;text-decoration:none;font-size:14px;line-height:1.4}
+.tripline>div:first-child{min-width:0}
+.tripline em{font-size:12px;margin:3px 0 0;color:#aaaab4}
+.tripline .due{text-align:right;flex:none;font-size:16px;font-variant-numeric:tabular-nums}
+.due .ok{background:#183d2c;color:#61d993;border-radius:5px;padding:3px 6px}
+.due .late{color:#ff7669;font-weight:700}
+.notice{display:flex;gap:9px;align-items:center;background:#192838;border:1px solid #294970;border-radius:11px;margin-bottom:13px;padding:11px;color:#dee9f8;font-size:13px;line-height:1.4}
+.notice svg{color:var(--g);flex:none;width:18px}
+.notice button{background:none;color:#aab4c2;font-size:20px;padding:0 2px;margin-left:auto}
