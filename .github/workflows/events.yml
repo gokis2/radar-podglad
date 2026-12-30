@@ -4,6 +4,11 @@ on:
     - cron: '17 */2 * * *'
     - cron: '17 1-23/2 * * *'
     - cron: '47 * * * *'
+  push:
+    paths:
+      - 'catalog.py'
+      - 'sync.py'
+      - '.github/workflows/events.yml'
   workflow_dispatch:
 concurrency: belfast-feed
 permissions:
