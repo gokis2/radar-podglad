@@ -1,3 +1,5 @@
+const hidden=new Set()
+try{for(const key of JSON.parse(localStorage.getItem("layers")||"[]"))hidden.add(key)}catch{}
 lucide.createIcons()
 const $=q=>document.querySelector(q), dialog=$('dialog'), map=L.map('map',{zoomControl:false,attributionControl:false})
 map.createPane('driver').style.zIndex=625
@@ -17,18 +19,19 @@ function render(){
  const left=(x.end-now())/60, travel=km*3
  return {...x,km,left,score:Math.abs(left-travel)+travel*1.6+(x.estimate?5:0)}
  }).sort((a,b)=>a.score-b.score)
- const local=ranked.filter(x=>pos&&x.km<=30)
+ const local=ranked.filter(x=>pos&&x.km<=30&&!hidden.has(x.source))
  const picks=local.filter(x=>x.left<=180&&x.left+20>=x.km*3)
  const best=picks[0]
  for(const x of [...local].reverse()){
  if(x.left>180)continue
  const hot=x.left<=30, color=hot?'#ff5038':'#ffc43a'
  const weight=Math.max(.16,1-Math.abs(x.left)/180)*(x.estimate?.72:1)
- for(let i=1;i<=9;i++)L.circle([x.lat,x.lon],{radius:45*i,stroke:false,fillColor:color,fillOpacity:weight*.115,interactive:false}).addTo(layer)
+ if(!hidden.has('heat'))for(let i=1;i<=9;i++)L.circle([x.lat,x.lon],{radius:45*i,stroke:false,fillColor:color,fillOpacity:weight*.115,interactive:false}).addTo(layer)
+ if(hidden.has('pins'))continue
  const m=L.circleMarker([x.lat,x.lon],{radius:x===best?11:7,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(layer).on('click',()=>show([x]))
  if(x===best)m.bindTooltip((x.estimate?'≈ ':'')+fmt(x.end).slice(-5),{permanent:true,direction:'top',offset:[0,-10]})
  }
- next.textContent=!pos?'Potrzebna lokalizacja':!loaded?'Pobieram wydarzenia…':!ranked.length?'Brak świeżych danych':!local.length?'Brak danych w promieniu 30 km':!best?'Brak bliskich zakończeń':best.venue
+ next.textContent=!pos?'Potrzebna lokalizacja':!loaded?'Pobieram wydarzenia…':!ranked.length?'Brak świeżych danych':hidden.size>=6&&feed.events.every(x=>hidden.has(x.source))?'Włącz źródła w Warstwach':!local.length?'Brak danych w promieniu 30 km':!best?'Brak bliskich zakończeń':best.venue
  el('em',best?details(best):!pos?'Dotknij, aby włączyć GPS':offline?'Sprawdź połączenie':local.length?'Zobacz kalendarz':'Źródła obejmują okolice Belfastu',next)
  next.parentNode.onclick=()=>!pos?start():show(best?picks:ranked)
 }
@@ -107,4 +110,25 @@ $('#info').onclick=()=>{
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(watch!==null)start();refresh()}})
 setInterval(refresh,600000);setInterval(render,30000);start();refresh()
+
+const sourceNames={MAC:'The MAC',GOH:'Grand Opera House',Lyric:'Lyric Theatre',SHINE:'SHINE',Cabaret:'Cabaret Supper Club',Skiddle:'Skiddle'}
+function settings(){
+ const c=panel('Warstwy')
+ function toggle(key,name){
+ const l=el('label',name,c),box=el('input','',l)
+ box.type='checkbox';box.checked=!hidden.has(key)
+ box.onchange=()=>{
+ if(box.checked)hidden.delete(key);else hidden.add(key)
+ try{localStorage.setItem('layers',JSON.stringify([...hidden]))}catch{}
+ render()
+ }
+ }
+ toggle('heat','Mapa cieplna')
+ toggle('pins','Znaczniki wydarzeń')
+ el('h3','Źródła podpowiedzi',c)
+ for(const [key,name] of Object.entries(sourceNames))toggle(key,name)
+ el('p','Filtry zmieniają mapę i podpowiedzi. Kalendarz pokazuje wszystkie wydarzenia.',c)
+}
+$('#all').onclick=settings
+$('#transport').onclick=()=>el('p','Przyjazdy autobusów i pociągów nie są jeszcze podłączone.',panel('Transport'))
 
