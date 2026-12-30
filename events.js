@@ -63,7 +63,7 @@ function choose(i){
 filters.forEach((name,i)=>el('button',name,$('#filters')).onclick=()=>choose(i))
 $('#bell').onclick=()=>choose(filter===11?0:11)
 $('#list').onclick=()=>{screen.classList.remove('homeMode','boardMode');screen.classList.add('eventsMode');choose(filter)}
-$('#home').onclick=()=>{screen.classList.remove('eventsMode','boardMode');screen.classList.add('homeMode')}
+$('#home').onclick=()=>{screen.classList.remove('eventsMode','boardMode');screen.classList.add('homeMode');drawHome()}
 const centerRadar=$('#radar').onclick
 $('#radar').onclick=()=>{
  if(!screen.matches('.eventsMode,.homeMode,.boardMode'))return centerRadar()
@@ -195,3 +195,13 @@ $('#alerts').onclick=()=>{
  if(!a.length)el('p','Brak zgłoszonych utrudnień.',c)
  for(const x of a)el('p',fmt(x.start)+' · '+routeName(x)+' · '+(x.kind==='Zastępczy'?'Autobus zastępczy':x.kind==='Drogi'?x.venue:boardStatus(x)[0]),c)
 }
+
+function drawHome(){
+ if(!screen.classList.contains('homeMode'))return
+ const c=$('#homeAlert');c.replaceChildren();icon(el('div','LIVE ALERT FEED',c),'Radio');c.firstChild.className='liveLabel'
+ const rows=warnings().filter(x=>x.kind==='Drogi')
+ if(!rows.length)el('p',!loaded?'Pobieram alerty…':offline?'Brak połączenia ze źródłem alertów.':'Brak aktualnych zgłoszeń drogowych w dostępnych danych.',c)
+ for(const x of rows){el('p',x.title+' · '+x.venue,c);const a=el('a',x.source+' · '+fmt(x.checked),c);if(x.url.startsWith('https://'))a.href=x.url}
+}
+$('#homeBell').onclick=()=>$('#alerts').click()
+setInterval(drawHome,15000)
