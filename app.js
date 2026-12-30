@@ -1,5 +1,6 @@
 lucide.createIcons()
 const $=q=>document.querySelector(q), dialog=$('dialog'), map=L.map('map',{zoomControl:false,attributionControl:false})
+map.createPane('driver').style.zIndex=625
 const layer=L.layerGroup().addTo(map)
 let watch=null,pos,me,accuracy,follow=true,feed={events:[],failed:[]},loaded=false,offline=false,ranked=[],generation=0
 const now=()=>Date.now()/1000
@@ -54,8 +55,15 @@ function stop(msg){
  if(watch!==null)navigator.geolocation.clearWatch(watch)
  watch=null;pos=null;me?.remove();accuracy?.remove()
  $('#trip').className='off';$('#trip').setAttribute('aria-checked','false');$('#gps').textContent=msg
- if(!map.getZoom())map.setView([54,-3],5)
+ if(!map.getZoom())map.fitWorld()
  render()
+}
+function retry(id){
+ if(id!==generation)return
+ pos=null;me?.remove();accuracy?.remove()
+ $('#gps').textContent='Szukam GPS�'
+ render()
+ setTimeout(()=>{if(id===generation&&!pos)start()},4500)
 }
 function start(){
  if(!navigator.geolocation)return stop('Brak GPS')
@@ -72,7 +80,7 @@ function start(){
  me?.remove();accuracy?.remove()
  if(follow)map.setView(pos,first?14:map.getZoom(),{animate:false})
  accuracy=L.circle(pos,{radius:p.coords.accuracy,weight:1,interactive:false}).addTo(map)
- me=L.circleMarker(pos,{radius:9,weight:3,color:'white',fillColor:'#1687ff',fillOpacity:1}).addTo(map)
+ me=L.circleMarker(pos,{pane:'driver',interactive:false,radius:9,weight:3,color:'white',fillColor:'#1687ff',fillOpacity:1}).addTo(map)
  render();me.bringToFront()
  },e=>{if(id===generation)stop(e.code===1?'Zezwól na GPS':'Brak GPS · ponów')},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})
 }
