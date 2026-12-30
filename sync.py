@@ -121,7 +121,7 @@ for key,(rows,status) in zip(sources,results):
         identity=(re.sub(r'\W','',x['title'].lower()),x['start'],x['venue'].lower())
         if key.startswith('Translink'):
             identity=(x['kind'],x['start'],x['venue'].split(' · ')[0],x['title'].split(' · ')[-1])
-        if x['venue'].lower().replace('’',"'").startswith("queen's film theatre") and x.get('kind')=='Kino':
+        if x['venue'].lower().replace('’',"'").startswith("queen's film theatre"):
             identity=('QFT',x['start'],re.sub(r'[^a-z0-9]','',x['title'].lower())[:9])
         oldrow=out[group].get(identity)
         if not oldrow or key=="QFT" or (oldrow.get('estimate') and not x.get('estimate')):out[group][identity]=x

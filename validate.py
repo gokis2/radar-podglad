@@ -12,7 +12,7 @@ for key in ('events','agenda','transport','services'):
         assert all(isinstance(row[k],str) and row[k].strip() for k in ['title','venue','source'])
         assert row['checked']<=data['generated']
         assert math.isfinite(row['start'])
-        identity=(row['source'],row['title'],row['venue'],row['start'])
+        identity=(row['title'],row['venue'],row['start'])
         assert identity not in ids,identity
         ids.add(identity)
         if key=='events':
