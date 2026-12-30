@@ -413,7 +413,18 @@ def fuel(url):
             if m:prices.append(f'{label} {m[1]}.{m[2]}p ({m[3]})')
         if prices:
             flag=' · Pay at pump wg LowFuel' if 'pay at pump' in text(n).lower() else ''
-            yield service(text(n.select_one('.station-id')),' · '.join(prices)+flag,url,'Paliwo')
+            item=service(text(n.select_one('.station-id')),' · '.join(prices)+flag,url,'Paliwo')
+            from urllib.parse import urlparse, parse_qs
+            for link in n.select('a[href]'):
+                try:
+                    destination=parse_qs(urlparse(link['href']).query).get('destination',[''])[0]
+                    lat,lon=map(float,destination.split(','))
+                    if 54.2<lat<55.0 and -6.6<lon<-5.2:
+                        item.update(lat=lat,lon=lon)
+                        break
+                except (ValueError,TypeError):
+                    continue
+            yield item
 def lanes(url):
     for n in doc(url).select('table')[0].select('tr'):
         a=list(map(text,n.select('td,th')))
