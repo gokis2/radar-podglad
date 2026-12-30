@@ -430,9 +430,27 @@ def lanes(url):
     for n in doc(url).select('table')[0].select('tr'):
         a=list(map(text,n.select('td,th')))
         if len(a)==2 and a[1]!='Direction':yield service(*a,url,'Buspasy')
+HOSPITALS=[
+    ('Mater Hospital',54.609,-5.939,('mater',)),
+    ('Royal Victoria Hospital',54.589,-5.953,('royal victoria','rvh')),
+    ('Ulster Hospital',54.597,-5.813,('ulster',)),
+    ('Craigavon Area Hospital',54.437,-6.394,('craigavon','cah')),
+    ('Antrim Area Hospital',54.729,-6.218,('antrim','aah')),
+    ('Causeway Hospital',55.131,-6.650,('causeway',)),
+    ('Altnagelvin Hospital',54.985,-7.295,('altnagelvin','alt')),
+    ('South West Acute Hospital',54.371,-7.631,('south west acute','swah')),
+    ('Daisy Hill Hospital',54.181,-6.345,('daisy hill','dhh')),
+    ('South Tyrone Hospital',54.503,-6.766,('south tyrone',)),
+    ('Lagan Valley Hospital',54.509,-6.047,('lagan valley',)),
+    ('Downe Hospital',54.316,-5.703,('downe',)),
+    ('Royal Children’s Hospital',54.589,-5.953,('royal children','rbhsc')),
+]
+def hospital_match(name):
+    name=name.lower().strip()
+    for h in HOSPITALS:
+        if any(name==alias or (len(alias)>4 and name.startswith(alias)) for alias in h[3]):return h
 def hospital_pressure(url):
     page=doc(url)
-    names={'MATER':'Mater Hospital','RVH':'Royal Victoria Hospital','ULSTER':'Ulster Hospital'}
     for table in page.select('table'):
         if 'Total Waiting in Emergency Department' not in text(table):continue
         date=''
@@ -442,13 +460,20 @@ def hospital_pressure(url):
                 break
         for tr in table.select('tr'):
             cells=[text(td) for td in tr.select('td')]
-            if len(cells)>=6 and cells[1].upper() in names and cells[3].isdigit():
-                yield service(names[cells[1].upper()],cells[3]+' · '+(date or 'data nieznana')+' · 12:00',url,'Obciążenie A&E')
-
+            if len(cells)<6:continue
+            h=hospital_match(cells[1])
+            if h and cells[3].isdigit():
+                yield service(h[0],cells[3]+' · '+(date or 'data nieznana')+' · 12:00',url,'Obciążenie A&E')
 def hospital(url):
     for n in doc(url).select('tr'):
-        m=re.match(r'(Mater Hospital|Royal Victoria Hospital|Royal Children.s Hospital|Ulster Hospital).*?(\d+ mins?)$',text(n))
-        if m:yield service(m[1],'A&E · '+m[2]+' · odczyt z NI Direct',url,'Szpitale')
+        cells=[text(td) for td in n.select('td')]
+        if not cells:continue
+        h=hospital_match(cells[0])
+        m=re.search(r'(\d+ mins?)$',text(n))
+        if h and m:
+            x=service(h[0],'A&E · '+m[1]+' · odczyt z NI Direct',url,'Szpitale')
+            x.update(lat=h[1],lon=h[2])
+            yield x
 
 def pub(url):
     if 'dirtyonion' in url:
