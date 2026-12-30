@@ -103,7 +103,7 @@ def collect(key):
             for x in old.get(group,[]):
                 if x['source']==key and relevant(x) and epoch-x['checked']<(10800 if group=='transport' else 86400):
                     rows.append(x)
-                    if status=='empty':status='cached'
+                    if status in ('empty','error'):status='cached'
     print(key,status,len(rows),flush=True)
     return rows,status
 with ThreadPoolExecutor(5) as pool:
@@ -138,6 +138,7 @@ for title,url in {
     'Fuel Finder':'https://www.fuel-finder.service.gov.uk/',
     'Maxol Auto24':'https://www.maxol.ie/open-24-7-store',
     'Nicholl Auto 365':'https://www.nicholloils.com/general-content-example/nicholl-auto-365-locations'
-}.items():report.append(dict(name=title,url=url,count=0,status='link'))
+}.items():
+    if title not in sources:report.append(dict(name=title,url=url,count=0,status='link'))
 payload.update(providers=report,failed=[r['name'] for r in report if r['status'] in ('error','cached')],generated=epoch)
 file.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':')),encoding='utf8')

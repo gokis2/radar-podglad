@@ -90,7 +90,7 @@ function extraCard(x,parent,transport=false){
 function arrivals(group='Wszystkie'){
  const c=panel('Transport')
  el('p','Rozkład w czasie Belfastu. Stan odczytu przy źródle. Prognozy mogą się zmienić.',c)
- const rows=(feed.transport||[]).filter(x=>now()-x.checked<10800&&(x.timed?x.start>=now()-600:day(x.until)>=day(now())))
+ const rows=(feed.transport||[]).filter(x=>now()-x.checked<(x.kind==='Statek'?86400:10800)&&(x.timed?x.start>=now()-600:day(x.until)>=day(now())))
  const bar=el('div','',c);bar.className='options'
  for(const name of ['Wszystkie','Grand Central','Loty','Promy','Statki','Drogi']){
  const b=el('button',name,bar);b.onclick=()=>arrivals(name)
@@ -102,12 +102,12 @@ function arrivals(group='Wszystkie'){
 }
 function providers(){
  const c=panel('Źródła')
- if(feed.generated)el('p','Ostatnia synchronizacja · '+fmt(feed.generated),c)
+ if(feed.generated)el('p','Ostatnia synchronizacja · '+fmt(feed.generated)+'. Liczby są podane przed usunięciem duplikatów.',c)
  for(const x of feed.providers||[]){
  const item=el('div','',c);item.className='row'
  const a=el('a',x.name+' ↗',item)
  if(x.url.startsWith('https://'))a.href=x.url
- el('p',({ok:'Pobrano',cached:'Kopia',empty:'Brak wpisów',error:'Błąd odczytu',key:'Wymaga klucza',link:'Tylko link'})[x.status]+' · '+x.count,item)
+ el('p',({ok:'Pobrano',direct:'Bezpośrednio',cached:'Kopia',empty:'Brak wpisów',error:'Błąd odczytu',key:'Wymaga klucza',link:'Tylko link'})[x.status]+' · '+x.count,item)
  }
 }
 $('#transport').onclick=()=>arrivals()

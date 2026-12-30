@@ -94,14 +94,13 @@ async function refresh(){
  if(!r.ok)throw Error()
  const data=await r.json()
  if(!Array.isArray(data.events))throw Error()
- feed=data;offline=false
+ feed=data;offline=false;recoverCabaret(data)
  }catch{offline=true}
  loaded=true;render();window.drawEvents?.()
 }
 $('#trip').onclick=()=>watch===null?start():stop('GPS wyłączony')
 $('#trip').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#trip').click()}
 $('#loc').onclick=$('#city').onclick=$('#radar').onclick=()=>{follow=true;if(pos)map.setView(pos,14);else start()}
-$('#list').onclick=()=>show([...ranked].sort((a,b)=>a.end-b.end))
 $('#close').onclick=()=>dialog.close()
 $('#profile').onclick=()=>{
  const c=panel('Profil')
@@ -139,3 +138,21 @@ function settings(){
  el('p','Filtry zmieniają mapę i podpowiedzi. Kalendarz pokazuje wszystkie wydarzenia.',c)
 }
 $('#all').onclick=settings
+async function recoverCabaret(data){
+ if(!data.failed.includes('Cabaret'))return
+ try{
+ const r=await fetch('https://cabaretbelfast.com/wp-json/tribe/events/v1/events?per_page=50',{signal:AbortSignal.timeout(8000),credentials:'omit'})
+ if(!r.ok)return
+ const date=s=>Date.parse(s.replace(' ','T')+'Z')/1000
+ const rows=(await r.json()).events.filter(x=>!x.is_virtual&&!x.is_cancelled&&!x.all_day&&x.url.startsWith('https://cabaretbelfast.com/')).map(x=>({
+ title:x.title,venue:'Cabaret Supper Club',source:'Cabaret',url:x.url,
+ lat:54.5959,lon:-5.9279,start:date(x.utc_start_date),end:date(x.utc_end_date),estimate:false,checked:Math.floor(now())
+ })).filter(x=>x.end>x.start&&x.end>now()-1200&&x.end<now()+45*86400)
+ if(!rows.length||feed!==data)return
+ data.events=data.events.filter(x=>x.source!=='Cabaret').concat(rows)
+ data.failed=data.failed.filter(x=>x!=='Cabaret')
+ const source=data.providers.find(x=>x.name==='Cabaret')
+ if(source)Object.assign(source,{status:'direct',count:rows.length})
+ render();window.drawEvents?.()
+ }catch{}
+}

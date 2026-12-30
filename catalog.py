@@ -339,6 +339,11 @@ def register(fetch,make,convert):
     add('LowFuel',fuel,'https://lowfuel.co.uk/fuel/belfast')
     add('Titanic Quarter',titanic_news,'https://titanicquarter.com/category/events/feed/')
     add('Tourism NI',advisory,'https://www.tourismni.com/business-guidance/events-webinars/')
+    add('Glentoran',glens,'https://www.glentoran.com/matches/fixtures/')
+    add('BBC · Linfield i Cliftonville',premiership,'https://www.bbc.com/sport/football/irish-premiership/scores-fixtures')
+    add('Irish FA · EURO 2028',windsor,'https://www.irishfa.com/news/2026/december/fixtures-revealed-for-northern-ireland-uefa-euro-2028-qualifiers')
+    add('Maxol Auto24',station,'https://www.maxol.ie/open-24-7-store')
+    add('Nicholl Auto 365',station,'https://www.nicholloils.com/general-content-example/nicholl-auto-365-locations')
     return sources
 
 def visit(url):
@@ -411,7 +416,7 @@ def pub(url):
         page=doc(url)
         for p in page.select('p'):
             m=re.search(r'NYE.*?([0-9]+pm) to ([0-9]+am)',text(p))
-            year=re.search('party of (20[0-9]{2})',text(p.find_next_sibling('p')))
+            year=re.search('party of (20[0-9]{2})',text(p.find_next('p')))
             if m and year:
                 t=ts(year[1]+'-12-31 '+m[1])
                 yield timed(text(p).split('|')[0],'The National',(54.601,-5.926),t,ts(str(int(year[1])+1)+'-01-01 '+m[2]),url,'Klub',False)
@@ -427,3 +432,42 @@ def advisory(url):
     for a in doc(url).select('a[href*="/events/"]'):
         if not 8<len(text(a))<125:continue
         if 'belfast' in text(a).lower():yield service(text(a),'Tourism NI',urljoin(url,a['href']),'Aktualności')
+
+def glens(url):
+    for n in psdoc(url).select('.match'):
+        s=text(n)
+        match=re.search(r'^(\w+ \d+ \w+) .*? Glentoran (\d+:\d+) (.*?) Venue: BetMclean Oval',s,re.I)
+        if match and not re.search(r'postponed|cancelled',s,re.I):
+            t=ts(match[1]+' '+match[2])
+            yield timed('Glentoran vs '+match[3],'BetMcLean Oval',stadiums['BetMcLean Oval'],t,t+6900,url,'Piłka nożna')
+
+def premiership(url):
+    for offset in range(3):
+        year=today.year+(today.month-1+offset)//12
+        month=(today.month-1+offset)%12+1
+        page=url+f'/{year}-{month:02}'
+        for a in psdoc(page).select('li span'):
+            match=re.fullmatch(r'(Linfield|Cliftonville) versus (.*?) kick off (\d+:\d+)',text(a))
+            if not match:continue
+            date=text(a.find_previous(['h2','h3','h4']))
+            day=re.search(r'(\d+)(?:st|nd|rd|th) [A-Za-z]+',date)
+            if not day:continue
+            t=ts(f'{year}-{month:02}-{int(day[1]):02} {match[3]}')
+            yield row(match[1]+' vs '+match[2],'Stadion do potwierdzenia',t,page,'Piłka nożna')
+
+def windsor(url):
+    s=text(psdoc(url))
+    m=re.search(r'take on (.*?) at the Clearer Twist National Stadium at Windsor Park on \w+ (\d+ \w+) \((\d+\.\d+pm)',s)
+    if m and len(m[1])<65:
+        yield row('Northern Ireland vs '+m[1],'Windsor Park',ts(m[2]+' 2027 '+m[3].replace('.',':')),url,'Piłka nożna')
+
+def station(url):
+    d=psdoc(url)
+    if 'maxol' in url:
+        for n in d.select('.open-locations__card'):
+            if 'Belfast' in text(n) and n.a:
+                yield service(text(n.a),'Maxol · Auto24',urljoin(url,n.a['href']),'Paliwo')
+    else:
+        for p in d.select('p'):
+            if re.search('Carryduff|Belfast[.,]|Lisburn[.,]',text(p),re.I) and 'Nicholl' in text(p):
+                yield service(text(p),'Nicholl Auto 365',url,'Paliwo')
