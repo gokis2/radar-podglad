@@ -7,18 +7,28 @@ const layer=L.layerGroup().addTo(map)
 const fuelLayer=L.layerGroup().addTo(map)
 let fuelType='Petrol',fuelSignature=''
 try{if(localStorage.getItem('fuelType')==='Diesel')fuelType='Diesel'}catch{}
+let fuelFeed={stations:[]}
+async function refreshFuel(){
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/gokis2/radar-podglad/main/fuel.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+  if(!r.ok)throw Error()
+  const d=await r.json();if(!Array.isArray(d.stations))throw Error()
+  fuelFeed=d;drawFuel()
+ }catch{}
+}
 function drawFuel(){
- const rows=(feed.services||[]).filter(x=>x.kind==='Paliwo'&&x.source==='LowFuel'&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&x.lat>54.2&&x.lat<55&&x.lon>-6.6&&x.lon<-5.2)
+ const rows=fuelFeed.stations
  const signature=JSON.stringify([fuelType,rows]);if(signature===fuelSignature)return;fuelSignature=signature;fuelLayer.clearLayers()
  for(const x of rows){
-  const match=(x.venue||'').match(fuelType==='Diesel'?/\bDiesel\s+(\d+(?:\.\d+)?)p/:/\bE10\s+(\d+(?:\.\d+)?)p/);if(!match)continue
-  const price=Number(match[1]).toFixed(1)+'p'
+  const value=x.prices?.[fuelType];if(!Number.isFinite(value)||!Number.isFinite(x.lat)||!Number.isFinite(x.lon))continue
+  const price=value.toFixed(1)+'p'
   const icon=L.divIcon({className:'fuel-marker',html:'⛽ '+price,iconSize:[72,25],iconAnchor:[36,12]})
-  const popup=document.createElement('div');el('h3',x.title,popup);el('p',x.venue,popup);el('p','Pobrano: '+fmt(x.checked)+' · cena zgłoszona',popup)
+  const popup=document.createElement('div');el('h3',x.name,popup);el('p',x.address||'',popup);el('p',fuelType+' '+price+'/l',popup);el('p','Aktualizacja ceny: '+(x.lastUpdated||'nieznana'),popup);el('p','Pobrano: '+fmt(fuelFeed.checked),popup)
   el('a','Pokaż trasę',popup).href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(x.lat+','+x.lon)
   L.marker([x.lat,x.lon],{icon}).addTo(fuelLayer).bindPopup(popup)
  }
 }
+
 let watch=null,pos,me,accuracy,follow=true,feed={events:[],failed:[]},loaded=false,offline=false,ranked=[],generation=0
 const now=()=>Date.now()/1000
 const fmt=t=>new Date(t*1000).toLocaleString('pl-PL',{timeZone:'Europe/London',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
@@ -114,14 +124,14 @@ $('#profile').onclick=()=>{
  const fuelSelect=el('select','',c);fuelSelect.setAttribute('aria-label','Rodzaj paliwa')
  for(const [value,label] of [['Petrol','Petrol (E10)'],['Diesel','Diesel']]){const option=el('option',label,fuelSelect);option.value=value}
  fuelSelect.value=fuelType;fuelSelect.onchange=()=>{fuelType=fuelSelect.value;try{localStorage.setItem('fuelType',fuelType)}catch{}drawFuel()}
- el('p','Ceny w pensach za litr · źródło LowFuel. Cena może różnić się od ceny na dystrybutorze.',c)
+ el('p','Ceny w pensach za litr · źródło FuelPriceUK. Cena może różnić się od ceny na dystrybutorze.',c)
  el('h3','Ustawienia i dane',c)
  el('p','GPS działa przy otwartej stronie. W trasie wyłącza śledzenie. Współrzędne służą do obliczeń lokalnych. OpenStreetMap otrzymuje zapytania o widoczny obszar.',c)
  el('p','Kolory pokazują kończące się wydarzenia, nie liczbę klientów. Czerwony do 30 min, złoty do 90 min. Szacujemy dojazd jako 2 min + 3 min/km bez korków, z 3 min zapasu. Wyjście po przyjeździe: dworzec 5 min, lotnisko 20 min, prom 12 min. SHINE: przyjęto 3 h od startu. Teatry: czas trwania spektaklu.',c)
  el('p','Sport: hokej 150 min, rugby 120 min, piłka 115 min. '+(offline?'Offline. ':'')+'Problemy: '+(feed.failed.join(', ')||'brak'),c)
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(watch!==null)start();refresh()}})
-setInterval(refresh,600000);setInterval(()=>{if(!document.hidden&&watch!==null&&pos&&now()-fixTime>60)start();else render()},30000);start();refresh()
+setInterval(refreshFuel,600000);refreshFuel();setInterval(refresh,600000);setInterval(()=>{if(!document.hidden&&watch!==null&&pos&&now()-fixTime>60)start();else render()},30000);start();refresh()
 
 const sourceNames={MAC:'The MAC',GOH:'Grand Opera House',Lyric:'Lyric Theatre',SHINE:'SHINE',Cabaret:'Cabaret Supper Club',Skiddle:'Skiddle'}
 function settings(){
