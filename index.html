@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#191a1e"><title>Radar • Warszawa</title>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#191a1e"><title>Radar • Belfast</title>
 <link rel="stylesheet" href="leaflet.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101114;color:white;font:600 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;--g:#ffc23d}main{position:relative;margin:auto;max-width:490px;height:100vh;height:100dvh;overflow:hidden;background:#26292e;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
@@ -7,19 +7,15 @@
 section{flex:1;background:radial-gradient(ellipse 24% 17% at 62% 25%,#ff3929cb,#ffb61463,transparent),radial-gradient(ellipse 27% 23% at 31% 66%,#ff3028ca,#ff781766,transparent),radial-gradient(ellipse 28% 20% at 30% 46%,#ffc12aa6,transparent),radial-gradient(ellipse 21% 15% at 53% 55%,#ffc12a98,transparent),radial-gradient(ellipse 18% 15% at 77% 52%,#ffc12aaa,transparent),radial-gradient(ellipse 16% 15% at 43% 85%,#ffc12aaa,transparent)}
 .pin,strong{position:absolute;transform:translate(-50%,-50%);box-shadow:0 3px 7px #0006;display:flex;align-items:center;justify-content:center}.pin{background:#267cce;border:2px solid #bdddfa;width:27px;height:27px;border-radius:50% 50% 50% 3px;transform:translate(-50%,-50%) rotate(-45deg)}.pin svg{transform:rotate(45deg);width:16px}.red{background:#e74141;border-color:#ffbbae;border-radius:50%}.taxi,strong svg{color:#17181b;background:var(--g);border-color:var(--g)}strong{top:51%;left:38%;background:#141519;padding:3px 9px 3px 3px;gap:6px;border-radius:20px;font-size:12px;white-space:nowrap}strong svg{border-radius:50%;padding:3px}
 footer article+article{border-radius:50%}aside{background:#342e1eee;border:1.5px solid var(--g);border-radius:16px;margin:14px 16px 0;padding:15px 12px;gap:9px;font-size:clamp(13px,4vw,17px)}aside div{flex:1}aside em{font-size:.85em}span,aside svg:first-child,nav div:first-child{color:var(--g)}aside svg:first-child{width:31px;height:31px}aside svg:last-child{width:18px;color:#aaa}small{font-size:10px;text-align:right;padding:3px 12px;text-shadow:0 1px 3px black}a{color:#ddd}nav{background:#1b1c20;color:#a1a1a6;padding-bottom:env(safe-area-inset-bottom)}nav div{width:25%;text-align:center;font-size:12px;padding:10px 0;border-top:2px solid transparent}nav div:first-child{border-color:var(--g)}nav svg{display:block;margin:0 auto 6px}
+#map{pointer-events:auto}section{pointer-events:none;background:none}header,footer,nav,aside,small{z-index:2}article,aside,nav div,button{cursor:pointer}article{font-size:14px}#city{font-size:12px}#gps{max-width:130px}#map{background:#24282e}#trip.off{color:#bbb}#trip.off b{background:#555}#trip.off b:after{margin:0}aside{background:#302b1ef5}aside div{min-width:0}aside em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}small{background:#111b}dialog{width:min(94%,460px);background:#1b1d21;color:white;border:1px solid #444;border-radius:22px;padding:18px;max-height:79dvh}dialog::backdrop{background:#0009}button,.go{display:inline-block;background:#30333a;color:white;font:inherit;border:0;border-radius:12px;padding:10px;text-decoration:none}p{font-weight:400;font-size:14px;line-height:1.5;color:#ccc}.row{padding:14px 0;border-top:1px solid #444}.go{color:var(--g);margin-right:8px;font-size:14px}.leaflet-tooltip{background:#17181b;color:#ffc23d;border:none;font-weight:bold}.leaflet-tooltip-top:before{display:none}#close{float:right;position:sticky;top:0}nav div{width:33%}
 </style>
 <main><div id="map"></div>
-<header><article><i data-lucide="cloud-rain"></i><div>Mżawka<em>+11°C</em></div></article><article>W TRASIE<b></b></article></header>
-<section><strong><i data-lucide="car-front"></i>POSTÓJ TAXI</strong></section>
-<footer><article><i data-lucide="layers"></i>Warstwy</article><article><i data-lucide="locate-fixed"></i></article></footer>
-<aside><i data-lucide="volleyball"></i><div>Mecz kończy się za <span>18 min</span><em>Stadion Narodowy (~15 tys. osób)</em></div><i data-lucide="chevron-right"></i></aside>
+<header><article id="city"><i data-lucide="map-pin"></i><div>Moja pozycja<em id="gps">GPS wyłączony</em></div></article><article role="switch" aria-checked="false" tabindex="0" id="trip" class="off">W TRASIE<b></b></article></header>
+<section></section>
+<footer><article id="all"><i data-lucide="calendar-days"></i>Wydarzenia</article><article id="loc"><i data-lucide="locate-fixed"></i></article></footer>
+<aside><i data-lucide="radar"></i><div id="next">Pobieram wydarzenia…</div><i data-lucide="chevron-right"></i></aside>
 <small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></small>
-<nav><div><i data-lucide="radar"></i>Radar</div><div><i data-lucide="calendar-days"></i>Wydarzenia</div><div><i data-lucide="bus-front"></i>Transport</div><div><i data-lucide="bell"></i>Info</div></nav></main>
-<script src="leaflet.js"></script><script src="lucide.js"></script><script>
-for(const [x,y,icon,c] of [[44,11,'tram-front'],[81,25,'bus'],[36,36,'bus'],[43,85,'car-front'],[59,23,'minus','red'],[77,52,'minus','red'],[30,63,'car-front','taxi']]){
-document.querySelector('section').insertAdjacentHTML('beforeend','<div class="pin '+(c||'')+'" style="left:'+x+'%;top:'+y+'%"><i data-lucide="'+icon+'"></i></div>')}
-lucide.createIcons()
-const map=L.map('map',{zoomControl:false,attributionControl:false,keyboard:false,scrollWheelZoom:false}).setView([52.239,21.034],13)
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map)
-</script></html>
+<nav><div id="radar"><i data-lucide="radar"></i>Radar</div><div id="list"><i data-lucide="calendar-days"></i>Wydarzenia</div><div id="info"><i data-lucide="info"></i>Info</div></nav></main>
+<dialog><button id="close">Zamknij</button><div id="content"></div></dialog>
+<script src="leaflet.js"></script><script src="lucide.js"></script><script src="app.js"></script></html>
 

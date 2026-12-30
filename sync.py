@@ -75,6 +75,7 @@ old=json.loads(file.read_text(encoding="utf8")) if file.exists() else {"events":
 def collect(key):
     try:
         rows=[dict(x,source=key) for x in sources[key]() if x and now.timestamp()-1200<x["end"]<(now+timedelta(days=14)).timestamp()]
+        if key=="Skiddle" and not rows: raise ValueError("Empty listing")
         print(key,len(rows))
         return rows,True
     except Exception as e:
@@ -93,3 +94,4 @@ for x in sorted(events,key=lambda x:x["estimate"]):
     unique.setdefault((re.sub(r'\W','',x["title"].lower()),x["start"],round(x["lat"],2)),x)
 if not unique: raise SystemExit("No usable events")
 file.write_text(json.dumps(dict(failed=[k for k,(_,ok) in zip(sources,results) if not ok],events=sorted(unique.values(),key=lambda x:x["end"])),ensure_ascii=False,indent=1),encoding="utf8")
+
