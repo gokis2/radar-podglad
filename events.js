@@ -211,5 +211,5 @@ function drawHospital(){
  const c=$('#homeHospital');if(!c)return;c.replaceChildren();el('h3','Szpital · A&E',c)
  const rows=(feed.services||[]).filter(x=>x.kind==='Szpitale'&&!/children/i.test(x.title)&&now()-x.checked<10800).map(x=>({x,minutes:Number((x.venue.match(/(\d+)\s*mins?/i)||[])[1])})).filter(y=>Number.isFinite(y.minutes)).sort((a,b)=>a.minutes-b.minutes)
  if(!rows.length){el('p','Brak świeżych danych',c);return}
- const {x,minutes}=rows[0];el('p',x.title,c);el('strong',minutes+' min',c);el('p','Pacjenci: brak danych',c);el('small','Najkrótsza mediana A&E dla dorosłych w dostępnych danych · odczyt '+fmt(x.checked),c);el('a','NI Direct ↗',c).href=x.url
+ const {x,minutes}=rows[0];el('p',x.title,c);el('strong',minutes+' min',c);const pressure=(feed.services||[]).find(y=>y.kind==='Obciążenie A&E'&&y.title===x.title);el('p',pressure?'Pacjenci: '+pressure.venue.split(' · ')[0]:'Pacjenci: brak danych',c);if(pressure)el('small','Stan: '+pressure.venue.split(' · ').slice(1).join(' · '),c);el('small','Najkrótszy odczyt mediany A&E dla dorosłych w dostępnych danych · odczyt '+fmt(x.checked),c);el('a','NI Direct ↗',c).href=x.url
 }
